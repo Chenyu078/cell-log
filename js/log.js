@@ -1007,6 +1007,8 @@
         cultureId: seed.cultureId,
         vessel: seed.details && seed.details.cellsPerWell != null ? "孔板 " + seed.details.cellsPerWell + "/孔" : "孔板",
         count: seed.details && seed.details.plateCount != null ? seed.details.plateCount : null,
+        cellsPerWell: seed.details && seed.details.cellsPerWell != null ? seed.details.cellsPerWell : null,
+        seedDate: String(seed.date || "").slice(0, 10),
         kind: "clone",
         dayNumber: progress.dayNumber,
         durationDays: progress.durationDays,

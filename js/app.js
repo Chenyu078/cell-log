@@ -395,12 +395,69 @@
     return Number.isFinite(n) ? n : null;
   }
 
+  function slashDay(iso) {
+    var parts = String(iso || "").split("-");
+    if (parts.length !== 3) return "";
+    return Number(parts[1]) + "/" + Number(parts[2]);
+  }
+
+  function cloneBlock(rows) {
+    rows = rows.slice().sort(function (a, b) {
+      return (a.cellsPerWell == null ? Infinity : a.cellsPerWell) - (b.cellsPerWell == null ? Infinity : b.cellsPerWell);
+    });
+    var block = el("div", { className: "density-row" });
+    var total = rows.reduce(function (sum, row) {
+      return sum + (Number(row.count) || 0);
+    }, 0);
+    var label = el("p", { className: "density-vessel", text: "孔板" });
+    if (total) label.append(el("span", { className: "density-count", text: "×" + total }));
+    if (rows[0] && rows[0].dayNumber > 0) label.append(el("span", { className: "density-count", text: "接种第" + rows[0].dayNumber + "天" }));
+    block.append(label);
+    rows.forEach(function (row) {
+      var line = el("p", { className: "density-today" });
+      var name = row.cellsPerWell != null ? String(row.cellsPerWell) : "孔板";
+      line.append(document.createTextNode(name + "："));
+      var text;
+      if (row.status === "today") text = "今天结束染色";
+      else if (row.status === "overdue") text = slashDay(row.endDate) + " 已到期";
+      else text = "预计 " + slashDay(row.endDate) + " 染色";
+      line.append(el("span", { className: row.full ? "density-full" : "", text: text }));
+      block.append(line);
+      if (row.pastLabel) {
+        var past = el("p", { className: "density-past" });
+        past.append(document.createTextNode("过往记录：" + row.pastLabel));
+        if (row.pastDateText) {
+          past.append(document.createTextNode(" "));
+          past.append(el("small", { text: row.pastDateText }));
+        }
+        block.append(past);
+      }
+    });
+    return block;
+  }
+
   function densityCard(card) {
     var article = el("article", { className: "density-card", attrs: { "data-culture": card.id } });
     article.append(el("h3", { text: card.name }));
     article.append(el("p", { className: "density-kicker", text: "细胞密度：" }));
     var many = card.rows.length > 1;
+    var cloneRows = card.rows.filter(function (row) {
+      return row.kind === "clone";
+    });
+    var cloneGroups = {};
+    cloneRows.forEach(function (row) {
+      var key = row.cultureId + "|" + (row.seedDate || "");
+      (cloneGroups[key] = cloneGroups[key] || []).push(row);
+    });
+    var cloneDone = {};
     card.rows.forEach(function (row) {
+      if (row.kind === "clone") {
+        var key = row.cultureId + "|" + (row.seedDate || "");
+        if (cloneDone[key]) return;
+        cloneDone[key] = true;
+        article.append(cloneBlock(cloneGroups[key]));
+        return;
+      }
       var block = el("div", { className: "density-row" });
       var count = row.kind === "clone" && row.count != null ? row.count : vesselCount(card.id, row.vessel);
       if ((many || row.kind === "clone" || count != null) && row.vessel) {
