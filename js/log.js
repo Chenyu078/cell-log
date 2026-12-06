@@ -4,8 +4,9 @@
   root.CellLog = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   var TIMEZONE = "Asia/Shanghai";
-  var TYPES = ["换液", "传代", "处理", "观察", "其他"];
-  var TYPE_RANK = { 传代: 0, 处理: 1, 换液: 2, 观察: 3, 其他: 4 };
+  var TYPES = ["换液", "传代", "处理", "观察", "接种平板克隆", "其他"];
+  var TYPE_RANK = { 传代: 0, 处理: 1, 换液: 2, 观察: 3, 接种平板克隆: 4, 其他: 5 };
+  var CLONE_DURATION_DAYS = 14;
   var DEFAULT_MEDIA_DAYS = 2;
   var UPCOMING_DAYS = 7;
   var HIGH_CONFLUENCE = 90;
@@ -347,6 +348,12 @@
     } else if (details.confluenceMin != null) {
       bits.push("汇合 ≥ " + details.confluenceMin + "%");
     }
+    if (details.plateCount != null) bits.push("孔板 " + details.plateCount + " 块");
+    if (details.cellsPerWell != null) bits.push("每孔 " + details.cellsPerWell);
+    if (details.treatment) bits.push(String(details.treatment));
+    if (details.durationDays != null) bits.push("预计 " + details.durationDays + " 天");
+    if (details.colonyRecord) bits.push(String(details.colonyRecord));
+    if (details.ended === true) bits.push("已结束");
     return bits;
   }
 
@@ -414,12 +421,19 @@
     if (!op || !op.type) return next;
 
     if (op.type === "add-event" || op.type === "update-event") {
-      var event = cleanEvent(op.event);
       var eventIndex = next.events.findIndex(function (item) {
-        return item && item.id === event.id;
+        return item && op.event && item.id === op.event.id;
       });
+      var previous = eventIndex === -1 ? null : next.events[eventIndex];
+      var event = ensureCloneEvent(cleanEvent(op.event));
       if (eventIndex === -1) next.events.push(event);
       else next.events[eventIndex] = event;
+      if (event.type === "接种平板克隆") {
+        var previousPlates = previous && previous.type === "接种平板克隆" && previous.details ? Number(previous.details.plateCount) || 0 : 0;
+        var nextPlates = event.details ? Number(event.details.plateCount) || 0 : 0;
+        adjustClonePlates(next, event.cultureId, nextPlates - previousPlates, event.details && event.details.treatment, event.date);
+        upsertClonePlan(next, event);
+      }
       return next;
     }
 
@@ -751,14 +765,277 @@
     return Object.assign(row, presentNumber(estimateConfluence(record.value, hours, doublingHoursFor(culture))));
   }
 
+  function positiveInt(value, fallback) {
+    var number = Number(value);
+    if (!Number.isInteger(number) || number < 1) return fallback;
+    return number;
+  }
+
+  function cloneBatchId(seed) {
+    if (!seed) return "";
+    if (seed.details && seed.details.batchId) return String(seed.details.batchId);
+    return seed.id ? String(seed.id) : "";
+  }
+
+  function cloneDescription(details) {
+    var plates = details && details.plateCount ? details.plateCount : 1;
+    var parts = ["接种 " + plates + " 块孔板"];
+    if (details && details.cellsPerWell != null) parts.push("每孔 " + details.cellsPerWell + " 个细胞");
+    if (details && details.treatment) parts.push(String(details.treatment));
+    parts.push("预计 " + ((details && details.durationDays) || CLONE_DURATION_DAYS) + " 天");
+    return parts.join("，");
+  }
+
+  function ensureCloneEvent(event) {
+    if (!event || event.type !== "接种平板克隆") return event;
+    var details = Object.assign({}, event.details || {});
+    details.plateCount = positiveInt(details.plateCount, 1);
+    details.durationDays = positiveInt(details.durationDays, CLONE_DURATION_DAYS);
+    if (details.cellsPerWell != null && details.cellsPerWell !== "") {
+      var cells = Number(details.cellsPerWell);
+      if (Number.isInteger(cells) && cells >= 0) details.cellsPerWell = cells;
+      else delete details.cellsPerWell;
+    }
+    if (details.treatment != null) {
+      var treatment = String(details.treatment).trim();
+      if (treatment) details.treatment = treatment;
+      else delete details.treatment;
+    }
+    if (!details.batchId) details.batchId = event.id;
+    event.vessel = "孔板";
+    event.details = details;
+    if (!String(event.description || "").trim()) event.description = cloneDescription(details);
+    return event;
+  }
+
+  function adjustClonePlates(data, cultureId, delta, note, when) {
+    if (!delta || !cultureId) return;
+    var culture = (data.cultures || []).find(function (item) {
+      return item && item.id === cultureId;
+    });
+    if (!culture) return;
+    if (!Array.isArray(culture.vessels)) culture.vessels = [];
+    var vessel = culture.vessels.find(function (item) {
+      return item && vesselLabel(item.type) === "孔板";
+    });
+    if (!vessel) {
+      if (delta < 0) return;
+      culture.vessels.push({
+        type: "孔板",
+        count: delta,
+        confluence: null,
+        confluenceLabel: "",
+        note: note ? String(note) : "",
+        updatedAt: when || "",
+      });
+    } else {
+      var count = (Number(vessel.count) || 0) + delta;
+      vessel.count = count < 0 ? 0 : count;
+      vessel.type = "孔板";
+      vessel.updatedAt = when || vessel.updatedAt || "";
+      if (note) vessel.note = String(note);
+    }
+    if (when) culture.updatedAt = when;
+  }
+
+  function upsertClonePlan(data, event) {
+    var details = event.details || {};
+    var batchId = details.batchId || event.id;
+    var end = addDays(event.date, details.durationDays || CLONE_DURATION_DAYS);
+    var description = "平板克隆结束/染色";
+    if (details.treatment) description += "（" + details.treatment + "）";
+    if (!Array.isArray(data.plans)) data.plans = [];
+    var existing = data.plans.find(function (plan) {
+      if (!plan) return false;
+      var planDetails = plan.details || {};
+      return planDetails.batchId === batchId || planDetails.seedEventId === event.id;
+    });
+    if (existing) {
+      if (existing.done) return;
+      existing.date = end;
+      existing.cultureId = event.cultureId;
+      existing.type = "接种平板克隆";
+      existing.vessel = "孔板";
+      existing.description = description;
+      existing.details = Object.assign({}, existing.details || {}, {
+        batchId: batchId,
+        seedEventId: event.id,
+        durationDays: details.durationDays,
+      });
+      return;
+    }
+    var safeId = String(event.id || batchId).replace(/[^a-zA-Z0-9-]/g, "");
+    data.plans.push({
+      id: "plan-clone-" + (safeId || "batch"),
+      date: end,
+      dateEnd: null,
+      cultureId: event.cultureId,
+      type: "接种平板克隆",
+      vessel: "孔板",
+      description: description,
+      done: false,
+      doneAt: null,
+      doneBy: null,
+      details: {
+        batchId: batchId,
+        seedEventId: event.id,
+        durationDays: details.durationDays,
+      },
+      by: event.by || null,
+    });
+  }
+
+  function cloneProgress(seed, today) {
+    var date = String((seed && (seed.date || (seed.details && seed.date))) || "").slice(0, 10);
+    var rawDays = seed && seed.durationDays != null ? seed.durationDays : seed && seed.details && seed.details.durationDays;
+    var duration = positiveInt(rawDays, CLONE_DURATION_DAYS);
+    var end = addDays(date, duration);
+    var elapsed = daysBetween(date, today);
+    if (!date || elapsed == null || elapsed < 0) {
+      return {
+        dayNumber: 0,
+        durationDays: duration,
+        endDate: end,
+        endText: formatSlashDay(end),
+        status: "upcoming",
+        todayText: "预计 " + formatSlashDay(end) + " 结束染色",
+      };
+    }
+    var dayNumber = elapsed + 1;
+    var status = "running";
+    var todayText = "接种第" + dayNumber + "天，预计 " + formatSlashDay(end) + " 结束染色";
+    if (today === end) {
+      status = "today";
+      todayText = "接种第" + dayNumber + "天，今天结束";
+    } else if (today > end) {
+      status = "overdue";
+      todayText = "接种第" + dayNumber + "天，已到期";
+    }
+    return {
+      dayNumber: dayNumber,
+      durationDays: duration,
+      endDate: end,
+      endText: formatSlashDay(end),
+      status: status,
+      todayText: todayText,
+    };
+  }
+
+  function cloneSeeds(data) {
+    return ((data && data.events) || []).filter(function (event) {
+      return event && event.type === "接种平板克隆";
+    });
+  }
+
+  function endedCloneIds(data) {
+    var ended = {};
+    var seeds = cloneSeeds(data);
+    function mark(seed) {
+      if (!seed) return;
+      ended[cloneBatchId(seed)] = true;
+    }
+    function findSeed(batchId, seedEventId) {
+      return seeds.find(function (seed) {
+        if (seedEventId && seed.id === seedEventId) return true;
+        return batchId && cloneBatchId(seed) === batchId;
+      });
+    }
+    ((data && data.plans) || []).forEach(function (plan) {
+      if (!plan || !plan.done) return;
+      var details = plan.details || {};
+      mark(findSeed(details.batchId, details.seedEventId));
+    });
+    ((data && data.events) || []).forEach(function (event) {
+      if (!event || (event.type !== "处理" && event.type !== "其他")) return;
+      if (!event.details || event.details.ended !== true) return;
+      var date = String(event.date || "").slice(0, 10);
+      var candidates = seeds.filter(function (seed) {
+        return seed.cultureId === event.cultureId && String(seed.date || "").slice(0, 10) <= date;
+      });
+      if (event.details.batchId) {
+        mark(findSeed(event.details.batchId, null));
+        return;
+      }
+      var vessel = vesselLabel(event.vessel);
+      if (vessel && vessel !== "孔板" && vessel !== "全部") return;
+      candidates.sort(function (a, b) {
+        var left = String(a.date || "");
+        var right = String(b.date || "");
+        if (left === right) return 0;
+        return left < right ? -1 : 1;
+      });
+      mark(candidates[candidates.length - 1]);
+    });
+    return ended;
+  }
+
+  function clonePastRecord(data, seed) {
+    var batchId = cloneBatchId(seed);
+    var seedDate = String(seed.date || "").slice(0, 10);
+    var best = null;
+    ((data && data.events) || []).forEach(function (event) {
+      if (!event || event.type !== "观察" || event.cultureId !== seed.cultureId) return;
+      if (!vesselHits(event.vessel, "孔板")) return;
+      var details = event.details || {};
+      if (details.batchId && details.batchId !== batchId) return;
+      var date = String(event.date || "").slice(0, 10);
+      if (!date || (seedDate && date < seedDate)) return;
+      var label = "";
+      if (details.colonyRecord) label = String(details.colonyRecord).trim();
+      else {
+        var parsed = eventConfluence(details);
+        if (parsed && parsed.label) label = parsed.label;
+        else if (event.description) label = String(event.description).trim();
+      }
+      if (!label) return;
+      var stamp = clockStamp(event.date, event.time);
+      if (!best || stamp >= best.stamp) best = { label: label, date: date, stamp: stamp };
+    });
+    return best;
+  }
+
+  function activeCloneBatches(data, today) {
+    var day = today || shanghaiDate();
+    var ended = endedCloneIds(data || {});
+    return cloneSeeds(data).filter(function (seed) {
+      return !ended[cloneBatchId(seed)];
+    }).map(function (seed) {
+      var progress = cloneProgress(seed, day);
+      var past = clonePastRecord(data, seed);
+      return {
+        id: cloneBatchId(seed),
+        cultureId: seed.cultureId,
+        vessel: "孔板",
+        kind: "clone",
+        dayNumber: progress.dayNumber,
+        durationDays: progress.durationDays,
+        endDate: progress.endDate,
+        status: progress.status,
+        todayText: progress.todayText,
+        pastLabel: past ? past.label : "",
+        pastDate: past ? past.date : "",
+        pastDateText: past ? formatSlashDay(past.date) : "",
+        full: progress.status === "today" || progress.status === "overdue",
+        pending: false,
+      };
+    });
+  }
+
   function cultureDensity(data, today) {
     var day = today || shanghaiDate();
+    var events = (data && data.events) || [];
+    var clones = activeCloneBatches(data, day);
     return ((data && data.cultures) || []).filter(Boolean).map(function (culture) {
-      var types = vesselTypesFor(culture, (data && data.events) || []);
-      var rows = types.map(function (type) {
-        return densityRow(culture, data.events, type, day);
+      var types = vesselTypesFor(culture, events).filter(function (type) {
+        return type !== "孔板";
       });
-      if (!rows.length) rows = [densityRow(culture, data.events, "", day)];
+      var rows = types.map(function (type) {
+        return densityRow(culture, events, type, day);
+      });
+      clones.forEach(function (row) {
+        if (row.cultureId === culture.id) rows.push(row);
+      });
+      if (!rows.length) rows = [densityRow(culture, events, "", day)];
       return {
         id: culture.id || "",
         name: culture.name || culture.id || "未命名",
@@ -802,5 +1079,8 @@
     confluenceFieldText: confluenceFieldText,
     applyObservedConfluence: applyObservedConfluence,
     cultureDensity: cultureDensity,
+    cloneProgress: cloneProgress,
+    activeCloneBatches: activeCloneBatches,
+    CLONE_DURATION_DAYS: CLONE_DURATION_DAYS,
   };
 });

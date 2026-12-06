@@ -235,3 +235,125 @@ test("later days grow from the midpoint and a passage replaces the estimate", fu
   assert.equal(card.todayText, "80–90%");
   assert.equal(card.pastDateText, "12/8");
 });
+
+test("clone progress counts the seed day as day 1 and flags the end", function () {
+  assert.equal(log.CLONE_DURATION_DAYS, 14);
+  const first = log.cloneProgress({ date: "2026-12-06", durationDays: 14 }, "2026-12-06");
+  assert.equal(first.dayNumber, 1);
+  assert.equal(first.endDate, "2026-12-20");
+  assert.equal(first.status, "running");
+  assert.equal(first.todayText, "接种第1天，预计 12/20 结束染色");
+  const fourth = log.cloneProgress({ date: "2026-12-06", details: { durationDays: 14 } }, "2026-12-09");
+  assert.equal(fourth.dayNumber, 4);
+  assert.equal(fourth.todayText, "接种第4天，预计 12/20 结束染色");
+  const due = log.cloneProgress({ date: "2026-12-06", durationDays: 14 }, "2026-12-20");
+  assert.equal(due.status, "today");
+  assert.equal(due.todayText, "接种第15天，今天结束");
+  const late = log.cloneProgress({ date: "2026-12-06", durationDays: 14 }, "2026-12-21");
+  assert.equal(late.status, "overdue");
+  assert.equal(late.todayText, "接种第16天，已到期");
+  const omitted = log.cloneProgress({ date: "2026-12-01" }, "2026-12-01");
+  assert.equal(omitted.durationDays, 14);
+  assert.equal(omitted.endDate, "2026-12-15");
+});
+
+test("seeding a plate clone updates stock, adds the stain plan, and leaves the card when finished", function () {
+  const base = {
+    cultures: [{ id: "hrcec", name: "HRCEC", vessels: [{ type: "T75", count: 8, confluence: 35, confluenceLabel: "30–40%" }] }],
+    events: [],
+    plans: [],
+  };
+  const saved = log.applyOp(base, {
+    type: "add-event",
+    event: {
+      id: "evt-clone-1",
+      date: "2026-12-06",
+      cultureId: "hrcec",
+      type: "接种平板克隆",
+      vessel: "皿",
+      description: "",
+      details: { plateCount: 2, cellsPerWell: 500, treatment: "对照", durationDays: 14 },
+      by: "甲",
+    },
+  });
+  const plates = saved.cultures[0].vessels.find((item) => item.type === "孔板");
+  assert.equal(plates.count, 2);
+  assert.equal(saved.events[0].vessel, "孔板");
+  assert.equal(saved.events[0].details.batchId, "evt-clone-1");
+  assert.equal(saved.events[0].description.includes("2 块孔板"), true);
+  assert.equal(saved.plans.length, 1);
+  assert.equal(saved.plans[0].date, "2026-12-20");
+  assert.equal(saved.plans[0].type, "接种平板克隆");
+  assert.equal(saved.plans[0].vessel, "孔板");
+  assert.equal(saved.plans[0].description, "平板克隆结束/染色（对照）");
+  assert.equal(saved.plans[0].done, false);
+  const started = log.cultureDensity(saved, "2026-12-06")[0].rows.find((row) => row.kind === "clone");
+  assert.equal(started.vessel, "孔板");
+  assert.equal(started.todayText, "接种第1天，预计 12/20 结束染色");
+  assert.equal(started.pastLabel, "");
+
+  const observed = log.applyOp(saved, {
+    type: "add-event",
+    event: {
+      id: "evt-clone-obs",
+      date: "2026-12-09",
+      cultureId: "hrcec",
+      type: "观察",
+      vessel: "孔板",
+      description: "看克隆",
+      details: { colonyRecord: "约 20 个", batchId: "evt-clone-1" },
+    },
+  });
+  const mid = log.cultureDensity(observed, "2026-12-09")[0].rows.find((row) => row.kind === "clone");
+  assert.equal(mid.todayText, "接种第4天，预计 12/20 结束染色");
+  assert.equal(mid.pastLabel, "约 20 个");
+  assert.equal(mid.pastDateText, "12/9");
+  assert.equal(log.cultureDensity(observed, "2026-12-20")[0].rows.find((row) => row.kind === "clone").todayText, "接种第15天，今天结束");
+
+  const updated = log.applyOp(observed, {
+    type: "update-event",
+    event: Object.assign({}, observed.events[0], {
+      details: Object.assign({}, observed.events[0].details, { plateCount: 3 }),
+    }),
+  });
+  assert.equal(updated.cultures[0].vessels.find((item) => item.type === "孔板").count, 3);
+  assert.equal(updated.plans.length, 1);
+  assert.equal(updated.cultures[0].vessels.find((item) => item.type === "T75").count, 8);
+
+  const done = log.applyOp(updated, {
+    type: "set-plan-done",
+    id: updated.plans[0].id,
+    done: true,
+    doneAt: "2026-12-20T10:00:00+08:00",
+    doneBy: "甲",
+  });
+  assert.equal(log.activeCloneBatches(done, "2026-12-20").length, 0);
+  assert.equal(log.cultureDensity(done, "2026-12-20")[0].rows.some((row) => row.kind === "clone"), false);
+
+  const open = log.applyOp(base, {
+    type: "add-event",
+    event: {
+      id: "evt-clone-2",
+      date: "2026-12-06",
+      cultureId: "hrcec",
+      type: "接种平板克隆",
+      vessel: "孔板",
+      description: "另一批",
+      details: { plateCount: 1 },
+    },
+  });
+  assert.equal(open.plans[0].date, "2026-12-20");
+  const closed = log.applyOp(open, {
+    type: "add-event",
+    event: {
+      id: "evt-end",
+      date: "2026-12-18",
+      cultureId: "hrcec",
+      type: "处理",
+      vessel: "孔板",
+      description: "染色收板",
+      details: { ended: true, batchId: "evt-clone-2" },
+    },
+  });
+  assert.equal(log.activeCloneBatches(closed, "2026-12-18").length, 0);
+});

@@ -241,6 +241,8 @@ h3 {
 .event[data-type="处理"] { --type: #8a4b12; }
 .plan[data-type="观察"],
 .event[data-type="观察"] { --type: #3e6b32; }
+.plan[data-type="接种平板克隆"],
+.event[data-type="接种平板克隆"] { --type: #6b3f8a; }
 .plan[data-type="其他"],
 .event[data-type="其他"] { --type: #5c675f; }
 
@@ -255,6 +257,8 @@ h3 {
   .event[data-type="处理"] { --type: #efc08a; }
   .plan[data-type="观察"],
   .event[data-type="观察"] { --type: #b7d39a; }
+  .plan[data-type="接种平板克隆"],
+  .event[data-type="接种平板克隆"] { --type: #d7b3ea; }
   .plan[data-type="其他"],
   .event[data-type="其他"] { --type: #c5cdc6; }
 }
