@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "repository": "Chenyu078/cell-log",
+  "suggestMediaChangeAfterDays": 2,
+  "cultures": [
+    {
+      "id": "hrcec",
+      "name": "HRCEC",
+      "note": "",
+      "updatedAt": "2026-12-06",
+      "vessels": [
+        {
+          "type": "T75",
+          "count": 8,
+          "confluence": 35,
+          "confluenceLabel": "30–40%",
+          "note": "状态好，预计 12/8–12/9 可传",
+          "updatedAt": "2026-12-06"
+        },
+        {
+          "type": "T25",
+          "count": 2,
+          "confluence": 90,
+          "confluenceLabel": "90%+",
+          "note": "汇合很高，今天传代",
+          "updatedAt": "2026-12-06"
+        },
+        {
+          "type": "皿",
+          "count": 7,
+          "confluence": 85,
+          "confluenceLabel": "80–90%",
+          "note": "形态正常，建议今明两天传代",
+          "updatedAt": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "id": "293t",
+      "name": "293T",
+      "note": "",
+      "updatedAt": "2026-12-06",
+      "vessels": [
+        {
+          "type": "皿",
+          "count": 9,
+          "confluence": 100,
+          "confluenceLabel": "100%",
+          "note": "已铺满，今天按计划 9 传 36",
+          "updatedAt": "2026-12-06"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-20261205-hrcec-media",
+      "date": "2026-12-05",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "换液",
+      "vessel": "全部",
+      "description": "全部换液",
+      "by": null
+    },
+    {
+      "id": "evt-20261205-293t-media",
+      "date": "2026-12-05",
+      "time": null,
+      "cultureId": "293t",
+      "type": "换液",
+      "vessel": "全部",
+      "description": "全部换液",
+      "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-dish-obs",
+      "date": "2026-12-06",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "观察",
+      "vessel": "皿",
+      "description": "约 80–90% 汇合，形态正常，建议今明两天传代",
+      "details": {
+        "confluenceMin": 80,
+        "confluenceMax": 90
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-t75-obs",
+      "date": "2026-12-06",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "观察",
+      "vessel": "T75",
+      "description": "约 30–40% 汇合，状态好，预计 12/8–12/9 可传",
+      "details": {
+        "confluenceMin": 30,
+        "confluenceMax": 40
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-t25-obs",
+      "date": "2026-12-06",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "观察",
+      "vessel": "T25",
+      "description": "约 90%+ 汇合，今天传代",
+      "details": {
+        "confluenceMin": 90
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261206-293t-dish-obs",
+      "date": "2026-12-06",
+      "time": null,
+      "cultureId": "293t",
+      "type": "观察",
+      "vessel": "皿",
+      "description": "约 100% 汇合，今天按计划 9 传 36",
+      "details": {
+        "confluenceMin": 100,
+        "confluenceMax": 100
+      },
+      "by": null
+    }
+  ],
+  "plans": [
+    {
+      "id": "plan-20261206-293t-passage",
+      "date": "2026-12-06",
+      "dateEnd": null,
+      "cultureId": "293t",
+      "type": "传代",
+      "vessel": "皿",
+      "description": "皿 9 传 36",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "details": {
+        "fromCount": 9,
+        "toCount": 36
+      },
+      "by": null
+    },
+    {
+      "id": "plan-20261206-hrcec-t25",
+      "date": "2026-12-06",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "传代",
+      "vessel": "T25",
+      "description": "T25 传代",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "by": null
+    },
+    {
+      "id": "plan-20261206-hrcec-dish",
+      "date": "2026-12-06",
+      "dateEnd": "2026-12-07",
+      "cultureId": "hrcec",
+      "type": "传代",
+      "vessel": "皿",
+      "description": "皿传代",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "by": null
+    },
+    {
+      "id": "plan-20261208-hrcec-t75",
+      "date": "2026-12-08",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "观察",
+      "vessel": "T75",
+      "description": "复查 T75，决定是否传代",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "by": null
+    }
+  ]
+}
