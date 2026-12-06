@@ -382,6 +382,19 @@
     });
   }
 
+  function vesselCount(cultureId, vessel) {
+    var culture = ((state.data && state.data.cultures) || []).find(function (item) {
+      return item && item.id === cultureId;
+    });
+    if (!culture || !vessel) return null;
+    var found = (culture.vessels || []).find(function (item) {
+      return item && CellLog.vesselLabel(item.type) === CellLog.vesselLabel(vessel);
+    });
+    if (!found || found.count == null || found.count === "") return null;
+    var n = Number(found.count);
+    return Number.isFinite(n) ? n : null;
+  }
+
   function densityCard(card) {
     var article = el("article", { className: "density-card", attrs: { "data-culture": card.id } });
     article.append(el("h3", { text: card.name }));
@@ -389,7 +402,12 @@
     var many = card.rows.length > 1;
     card.rows.forEach(function (row) {
       var block = el("div", { className: "density-row" });
-      if ((many || row.kind === "clone") && row.vessel) block.append(el("p", { className: "density-vessel", text: row.vessel }));
+      var count = vesselCount(card.id, row.vessel);
+      if ((many || row.kind === "clone" || count != null) && row.vessel) {
+        var label = el("p", { className: "density-vessel", text: row.vessel });
+        if (count != null) label.append(el("span", { className: "density-count", text: "×" + count }));
+        block.append(label);
+      }
       var today = el("p", { className: "density-today" });
       today.append(document.createTextNode("今日预计："));
       today.append(el("span", { className: row.full ? "density-full" : "", text: row.todayText }));

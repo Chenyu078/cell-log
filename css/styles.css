@@ -626,6 +626,13 @@ summary { min-height: 44px; display: flex; align-items: center; }
   font-weight: 650;
 }
 
+.density-count {
+  margin-left: 0.3rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
 .density-past { color: var(--muted); font-size: 0.72rem; }
 
 .density-past small {
