@@ -288,7 +288,7 @@ test("seeding a plate clone updates stock, adds the stain plan, and leaves the c
   assert.equal(saved.plans[0].description, "平板克隆结束/染色（对照）");
   assert.equal(saved.plans[0].done, false);
   const started = log.cultureDensity(saved, "2026-12-06")[0].rows.find((row) => row.kind === "clone");
-  assert.equal(started.vessel, "孔板");
+  assert.equal(started.vessel, "孔板 500/孔");
   assert.equal(started.todayText, "接种第1天，预计 12/20 结束染色");
   assert.equal(started.pastLabel, "");
 

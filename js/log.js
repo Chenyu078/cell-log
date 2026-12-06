@@ -1005,7 +1005,8 @@
       return {
         id: cloneBatchId(seed),
         cultureId: seed.cultureId,
-        vessel: "孔板",
+        vessel: seed.details && seed.details.cellsPerWell != null ? "孔板 " + seed.details.cellsPerWell + "/孔" : "孔板",
+        count: seed.details && seed.details.plateCount != null ? seed.details.plateCount : null,
         kind: "clone",
         dayNumber: progress.dayNumber,
         durationDays: progress.durationDays,

@@ -155,28 +155,97 @@
       "by": null
     },
     {
-      "id": "evt-20261206-hrcec-clone",
+      "id": "evt-20261206-hrcec-clone-1000",
       "date": "2026-12-06",
       "time": "18:15",
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "用 1 皿接种 50 块孔板，每孔 1000、2000、3000、4000、5000 个细胞各 10 块，预计 14 天",
+      "description": "接种 10 块孔板，每孔 1000 个细胞（同批 1 皿接种 50 块，1000–5000 个/孔各 10 块），预计 12 天",
       "details": {
-        "plateCount": 50,
-        "durationDays": 14,
-        "treatment": "每孔 1000/2000/3000/4000/5000 个细胞各 10 块",
-        "sourceVessel": "皿",
-        "sourceCount": 1,
-        "cellsPerWellGroups": [
-          1000,
-          2000,
-          3000,
-          4000,
-          5000
-        ],
-        "platesPerGroup": 10,
-        "batchId": "evt-20261206-hrcec-clone"
+        "plateCount": 10,
+        "cellsPerWell": 1000,
+        "durationDays": 12,
+        "treatment": "1000 个/孔",
+        "batchId": "evt-20261206-hrcec-clone-1000",
+        "groupOf": "20261206-hrcec-clone",
+        "durationEstimate": "粗估：按 HRCEC 倍增约 48 小时，低密度组约 12 天长到 50 个细胞以上的克隆，密度每高一档提前约 1 天，以免连片；按观察调整"
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-clone-2000",
+      "date": "2026-12-06",
+      "time": "18:15",
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "接种 10 块孔板，每孔 2000 个细胞（同批 1 皿接种 50 块，1000–5000 个/孔各 10 块），预计 11 天",
+      "details": {
+        "plateCount": 10,
+        "cellsPerWell": 2000,
+        "durationDays": 11,
+        "treatment": "2000 个/孔",
+        "batchId": "evt-20261206-hrcec-clone-2000",
+        "groupOf": "20261206-hrcec-clone",
+        "durationEstimate": "粗估：按 HRCEC 倍增约 48 小时，低密度组约 12 天长到 50 个细胞以上的克隆，密度每高一档提前约 1 天，以免连片；按观察调整"
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-clone-3000",
+      "date": "2026-12-06",
+      "time": "18:15",
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "接种 10 块孔板，每孔 3000 个细胞（同批 1 皿接种 50 块，1000–5000 个/孔各 10 块），预计 10 天",
+      "details": {
+        "plateCount": 10,
+        "cellsPerWell": 3000,
+        "durationDays": 10,
+        "treatment": "3000 个/孔",
+        "batchId": "evt-20261206-hrcec-clone-3000",
+        "groupOf": "20261206-hrcec-clone",
+        "durationEstimate": "粗估：按 HRCEC 倍增约 48 小时，低密度组约 12 天长到 50 个细胞以上的克隆，密度每高一档提前约 1 天，以免连片；按观察调整"
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-clone-4000",
+      "date": "2026-12-06",
+      "time": "18:15",
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "接种 10 块孔板，每孔 4000 个细胞（同批 1 皿接种 50 块，1000–5000 个/孔各 10 块），预计 9 天",
+      "details": {
+        "plateCount": 10,
+        "cellsPerWell": 4000,
+        "durationDays": 9,
+        "treatment": "4000 个/孔",
+        "batchId": "evt-20261206-hrcec-clone-4000",
+        "groupOf": "20261206-hrcec-clone",
+        "durationEstimate": "粗估：按 HRCEC 倍增约 48 小时，低密度组约 12 天长到 50 个细胞以上的克隆，密度每高一档提前约 1 天，以免连片；按观察调整"
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-clone-5000",
+      "date": "2026-12-06",
+      "time": "18:15",
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "接种 10 块孔板，每孔 5000 个细胞（同批 1 皿接种 50 块，1000–5000 个/孔各 10 块），预计 8 天",
+      "details": {
+        "plateCount": 10,
+        "cellsPerWell": 5000,
+        "durationDays": 8,
+        "treatment": "5000 个/孔",
+        "batchId": "evt-20261206-hrcec-clone-5000",
+        "groupOf": "20261206-hrcec-clone",
+        "durationEstimate": "粗估：按 HRCEC 倍增约 48 小时，低密度组约 12 天长到 50 个细胞以上的克隆，密度每高一档提前约 1 天，以免连片；按观察调整"
       },
       "by": null
     }
@@ -239,20 +308,92 @@
       "by": null
     },
     {
-      "id": "plan-clone-evt-20261206-hrcec-clone",
-      "date": "2026-12-20",
+      "id": "plan-clone-evt-20261206-hrcec-clone-1000",
+      "date": "2026-12-18",
       "dateEnd": null,
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "平板克隆结束/染色（每孔 1000/2000/3000/4000/5000 个细胞各 10 块）",
+      "description": "平板克隆结束/染色（1000 个/孔，10 块）",
       "done": false,
       "doneAt": null,
       "doneBy": null,
       "details": {
-        "batchId": "evt-20261206-hrcec-clone",
-        "seedEventId": "evt-20261206-hrcec-clone",
-        "durationDays": 14
+        "batchId": "evt-20261206-hrcec-clone-1000",
+        "seedEventId": "evt-20261206-hrcec-clone-1000",
+        "durationDays": 12
+      },
+      "by": null
+    },
+    {
+      "id": "plan-clone-evt-20261206-hrcec-clone-2000",
+      "date": "2026-12-17",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "平板克隆结束/染色（2000 个/孔，10 块）",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "details": {
+        "batchId": "evt-20261206-hrcec-clone-2000",
+        "seedEventId": "evt-20261206-hrcec-clone-2000",
+        "durationDays": 11
+      },
+      "by": null
+    },
+    {
+      "id": "plan-clone-evt-20261206-hrcec-clone-3000",
+      "date": "2026-12-16",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "平板克隆结束/染色（3000 个/孔，10 块）",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "details": {
+        "batchId": "evt-20261206-hrcec-clone-3000",
+        "seedEventId": "evt-20261206-hrcec-clone-3000",
+        "durationDays": 10
+      },
+      "by": null
+    },
+    {
+      "id": "plan-clone-evt-20261206-hrcec-clone-4000",
+      "date": "2026-12-15",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "平板克隆结束/染色（4000 个/孔，10 块）",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "details": {
+        "batchId": "evt-20261206-hrcec-clone-4000",
+        "seedEventId": "evt-20261206-hrcec-clone-4000",
+        "durationDays": 9
+      },
+      "by": null
+    },
+    {
+      "id": "plan-clone-evt-20261206-hrcec-clone-5000",
+      "date": "2026-12-14",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "平板克隆结束/染色（5000 个/孔，10 块）",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "details": {
+        "batchId": "evt-20261206-hrcec-clone-5000",
+        "seedEventId": "evt-20261206-hrcec-clone-5000",
+        "durationDays": 8
       },
       "by": null
     }

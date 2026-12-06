@@ -402,7 +402,7 @@
     var many = card.rows.length > 1;
     card.rows.forEach(function (row) {
       var block = el("div", { className: "density-row" });
-      var count = vesselCount(card.id, row.vessel);
+      var count = row.kind === "clone" && row.count != null ? row.count : vesselCount(card.id, row.vessel);
       if ((many || row.kind === "clone" || count != null) && row.vessel) {
         var label = el("p", { className: "density-vessel", text: row.vessel });
         if (count != null) label.append(el("span", { className: "density-count", text: "×" + count }));
