@@ -37,6 +37,11 @@
   </header>
 
   <main id="main">
+    <section id="density" aria-label="细胞密度" hidden>
+      <h2 class="sr-only">细胞密度</h2>
+      <div id="density-body" class="density-grid"></div>
+      <p class="density-note">今日预计按倍增时间估算，不是当天实测。</p>
+    </section>
     <section id="today" aria-labelledby="today-heading">
       <h2 id="today-heading">今日安排 <span class="count" id="today-count"></span></h2>
       <div id="today-body"></div>
@@ -75,7 +80,7 @@
       <p class="riddle" id="unlock-prompt">光明何在，___</p>
       <input id="unlock-password" type="password" aria-labelledby="unlock-prompt" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password" enterkeyhint="go">
       <p class="form-error" id="unlock-error" hidden></p>
-      <label class="check"><input id="remember-device" type="checkbox">记住这台设备</label>
+      <label class="check"><input id="remember-device" type="checkbox" checked>记住这台设备</label>
       <div class="dialog-actions">
         <button type="button" class="ghost" id="unlock-cancel">取消</button>
         <button type="submit" class="primary" id="unlock-submit">进入</button>
@@ -104,7 +109,7 @@
         <div class="chips" id="event-vessel-chips"></div>
         <input id="event-vessel" type="text" maxlength="20" required autocomplete="off">
       </div>
-      <div class="pair">
+      <div class="pair when-pair">
         <label>日期
           <input id="event-date" type="date" required>
         </label>
@@ -112,6 +117,9 @@
           <input id="event-time" type="time">
         </label>
       </div>
+      <label id="event-confluence-field" hidden>汇合
+        <input id="event-confluence" type="text" maxlength="40" inputmode="decimal" placeholder="80–90、90+ 或 100" autocomplete="off">
+      </label>
       <label>描述
         <textarea id="event-description" required maxlength="2000"></textarea>
       </label>
@@ -159,7 +167,7 @@
         <div class="chips" id="plan-vessel-chips"></div>
         <input id="plan-vessel" type="text" maxlength="20" required autocomplete="off">
       </div>
-      <div class="pair">
+      <div class="pair when-pair">
         <label>日期
           <input id="plan-date" type="date" required>
         </label>

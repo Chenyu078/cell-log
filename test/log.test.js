@@ -120,3 +120,118 @@ test("confluence text and event order", function () {
   assert.equal(ordered[0].startsWith("evt-20261206"), true);
   assert.equal(ordered.at(-1).startsWith("evt-20261205"), true);
 });
+
+test("density estimate uses logistic growth and caps at 100", function () {
+  assert.equal(log.estimateConfluence(50, 0, 24), 50);
+  assert.equal(log.estimateConfluence(100, 48, 24), 100);
+  assert.equal(log.doublingHoursFor({ id: "hrcec", name: "HRCEC" }), 48);
+  assert.equal(log.doublingHoursFor({ id: "293t", name: "293T" }), 24);
+  assert.equal(log.doublingHoursFor({ id: "hela", name: "HeLa" }), 48);
+  assert.equal(log.doublingHoursFor({ id: "hrcec", doublingHours: 36 }), 36);
+  const day = log.estimateConfluence(35, 24, 48);
+  assert.ok(Math.abs(day - 43.23) < 0.05);
+  const twoDays = log.estimateConfluence(35, 48, 48);
+  assert.ok(Math.abs(twoDays - 51.85) < 0.05);
+  const capped = log.estimateConfluence(80, 24 * 20, 24);
+  assert.ok(capped >= 99.5);
+  assert.equal(Math.round(capped) >= 100, true);
+});
+
+test("same-day density cards keep the recorded range and mark 100% full", function () {
+  const cards = log.cultureDensity(data, "2026-12-06");
+  assert.deepEqual(cards.map((card) => card.id), ["hrcec", "293t"]);
+  assert.equal(cards[0].doublingHours, 48);
+  assert.equal(cards[1].doublingHours, 24);
+  const hrcec = Object.fromEntries(cards[0].rows.map((row) => [row.vessel, row]));
+  assert.equal(hrcec.T75.todayText, "30–40%");
+  assert.equal(hrcec.T75.pastLabel, "30–40%");
+  assert.equal(hrcec.T75.pastDateText, "12/6");
+  assert.equal(hrcec.T25.todayText, "90%+");
+  assert.equal(hrcec.T25.pastLabel, "90%+");
+  assert.equal(hrcec["皿"].todayText, "80–90%");
+  assert.equal(hrcec["皿"].pastLabel, "80–90%");
+  assert.equal(cards[1].rows[0].todayText, "已长满");
+  assert.equal(cards[1].rows[0].full, true);
+  assert.equal(cards[1].rows[0].pastLabel, "100%");
+  assert.equal(cards[1].rows[0].pastDateText, "12/6");
+});
+
+test("later days grow from the midpoint and a passage replaces the estimate", function () {
+  const next = log.cultureDensity(data, "2026-12-07");
+  const t75 = next[0].rows.find((row) => row.vessel === "T75");
+  assert.equal(t75.todayText, Math.round(log.estimateConfluence(35, 24, 48)) + "%");
+  assert.equal(t75.pastLabel, "30–40%");
+  assert.equal(next[1].rows[0].todayText, "已长满");
+
+  const bare = {
+    cultures: [{
+      id: "hrcec",
+      name: "HRCEC",
+      vessels: [{ type: "皿", count: 1, confluence: 80, confluenceLabel: "80%", updatedAt: "2026-12-01" }],
+    }],
+    events: [],
+  };
+  assert.equal(log.cultureDensity(bare, "2026-12-01")[0].rows[0].todayText, "80%");
+
+  const passed = {
+    cultures: bare.cultures,
+    events: [{ id: "p", date: "2026-12-04", cultureId: "hrcec", type: "传代", vessel: "皿", description: "传代", details: { splitRatio: "1:4" } }],
+  };
+  const onPassage = log.cultureDensity(passed, "2026-12-04")[0].rows[0];
+  assert.equal(onPassage.todayText, "20%");
+  assert.equal(onPassage.pastLabel, "80%");
+  const grown = log.cultureDensity(passed, "2026-12-06")[0].rows[0];
+  assert.equal(grown.todayText, Math.round(log.estimateConfluence(20, 48, 48)) + "%");
+
+  const counted = {
+    cultures: bare.cultures,
+    events: [{ id: "p2", date: "2026-12-04", cultureId: "hrcec", type: "传代", vessel: "皿", description: "传代", details: { fromCount: 1, toCount: 4 } }],
+  };
+  assert.equal(log.cultureDensity(counted, "2026-12-04")[0].rows[0].todayText, "20%");
+
+  const waiting = {
+    cultures: bare.cultures,
+    events: [{ id: "p3", date: "2026-12-05", cultureId: "hrcec", type: "传代", vessel: "全部", description: "传代" }],
+  };
+  const pending = log.cultureDensity(waiting, "2026-12-06")[0].rows[0];
+  assert.equal(pending.todayText, "传代后待观察");
+  assert.equal(pending.pending, true);
+  assert.equal(pending.pastLabel, "80%");
+
+  const earlier = {
+    cultures: [{
+      id: "hrcec",
+      name: "HRCEC",
+      updatedAt: "2026-12-06",
+      vessels: [{ type: "皿", count: 1, confluence: 40, confluenceLabel: "40%", updatedAt: "2026-12-06" }],
+    }],
+    events: [{ id: "old", date: "2026-12-01", cultureId: "hrcec", type: "传代", vessel: "皿", description: "更早的传代" }],
+  };
+  assert.equal(log.cultureDensity(earlier, "2026-12-06")[0].rows[0].todayText, "40%");
+
+  const observed = log.applyObservedConfluence({}, "80–90");
+  assert.deepEqual(observed, { confluenceMin: 80, confluenceMax: 90 });
+  assert.deepEqual(log.confluenceDetails("90+"), { confluenceMin: 90 });
+  assert.equal(log.confluenceFieldText(observed), "80–90");
+  const saved = log.applyOp({ cultures: [], events: [], plans: [] }, {
+    type: "add-event",
+    event: {
+      id: "obs",
+      date: "2026-12-08",
+      cultureId: "hrcec",
+      type: "观察",
+      vessel: "皿",
+      description: "汇合升高",
+      details: observed,
+    },
+  });
+  assert.equal(saved.events[0].details.confluenceMin, 80);
+  const fromEvent = {
+    cultures: [{ id: "hrcec", name: "HRCEC", vessels: [{ type: "皿", count: 1 }] }],
+    events: saved.events,
+  };
+  const card = log.cultureDensity(fromEvent, "2026-12-08")[0].rows[0];
+  assert.equal(card.pastLabel, "80–90%");
+  assert.equal(card.todayText, "80–90%");
+  assert.equal(card.pastDateText, "12/8");
+});

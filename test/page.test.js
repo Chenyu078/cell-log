@@ -18,7 +18,17 @@ test("unlock prompt and placeholder key file", function () {
   assert.equal(html.includes("添加计划"), true);
   assert.equal(/src="https?:/.test(html), false);
   const key = JSON.parse(fs.readFileSync(path.join(root, "data/editor.enc.json"), "utf8"));
-  assert.deepEqual(key, { configured: false });
+  const packed = JSON.stringify(key);
+  assert.equal(packed.includes("github_pat_"), false);
+  assert.equal(packed.includes("ghp_"), false);
+  if (key.configured === false) {
+    assert.deepEqual(key, { configured: false });
+  } else {
+    assert.equal(key.configured, true);
+    assert.equal(key.kdf, "PBKDF2-SHA256");
+    assert.equal(key.cipher, "AES-256-GCM");
+    assert.equal(typeof key.ciphertext, "string");
+  }
   const page = [html, fs.readFileSync(path.join(root, "css/styles.css"), "utf8"), fs.readFileSync(path.join(root, "js/app.js"), "utf8")].join("\n");
   assert.equal(page.includes("细胞皿"), false);
 });

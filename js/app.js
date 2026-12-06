@@ -1,5 +1,6 @@
 (function () {
   var TOKEN_KEY = "celllog.token";
+  var REMEMBER_KEY = "celllog.rememberDevice";
   var NAME_KEY = "celllog.editorName";
   var VESSEL_PRESETS = ["T75", "T25", "皿", "全部"];
 
@@ -97,6 +98,42 @@
     editorBar.hidden = !on;
     addCultureButton.hidden = !on;
     editLabel.textContent = on ? "退出编辑" : "编辑";
+  }
+
+  function storageGet(store, key) {
+    try {
+      return store.getItem(key);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function storageSet(store, key, value) {
+    try {
+      if (value == null) store.removeItem(key);
+      else store.setItem(key, value);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function rememberPreferred() {
+    var stored = storageGet(localStorage, REMEMBER_KEY);
+    if (stored === "0") return false;
+    return true;
+  }
+
+  function readStoredToken() {
+    return storageGet(sessionStorage, TOKEN_KEY) || storageGet(localStorage, TOKEN_KEY) || "";
+  }
+
+  function persistRemember(remember) {
+    storageSet(localStorage, REMEMBER_KEY, remember ? "1" : "0");
+  }
+
+  function isAuthFailure(err) {
+    return Boolean(err) && err.name === "ApiError" && Number(err.status) === 401;
   }
 
   function confirmAction(text, okLabel) {
@@ -323,9 +360,50 @@
     var stamp = CellLog.formatUpdated(state.data.updatedAt);
     updatedLine.textContent = stamp ? "数据更新于 " + stamp : "数据更新时间未知";
     setEditorChrome();
+    renderDensity();
     renderToday();
     renderStock();
     renderHistory();
+  }
+
+  function renderDensity() {
+    var section = document.getElementById("density");
+    var root = document.getElementById("density-body");
+    if (!section || !root) return;
+    var cards = CellLog.cultureDensity(state.data);
+    root.replaceChildren();
+    if (!cards.length) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    cards.forEach(function (card) {
+      root.append(densityCard(card));
+    });
+  }
+
+  function densityCard(card) {
+    var article = el("article", { className: "density-card", attrs: { "data-culture": card.id } });
+    article.append(el("h3", { text: card.name }));
+    article.append(el("p", { className: "density-kicker", text: "细胞密度：" }));
+    var many = card.rows.length > 1;
+    card.rows.forEach(function (row) {
+      var block = el("div", { className: "density-row" });
+      if (many && row.vessel) block.append(el("p", { className: "density-vessel", text: row.vessel }));
+      var today = el("p", { className: "density-today" });
+      today.append(document.createTextNode("今日预计："));
+      today.append(el("span", { className: row.full ? "density-full" : "", text: row.todayText }));
+      block.append(today);
+      var past = el("p", { className: "density-past" });
+      past.append(document.createTextNode("过往记录：" + (row.pastLabel || "暂无")));
+      if (row.pastDateText) {
+        past.append(document.createTextNode(" "));
+        past.append(el("small", { text: row.pastDateText }));
+      }
+      block.append(past);
+      article.append(block);
+    });
+    return article;
   }
 
   function findById(list, id) {
@@ -405,6 +483,12 @@
     return details;
   }
 
+  function syncEventConfluence() {
+    var field = document.getElementById("event-confluence-field");
+    if (!field) return;
+    field.hidden = document.getElementById("event-type").value !== "观察";
+  }
+
   function writeDetails(prefix, details) {
     var data = details || {};
     document.getElementById(prefix + "-split").value = data.splitRatio || "";
@@ -426,6 +510,8 @@
     document.getElementById("event-time").value = existing && existing.time ? existing.time : "";
     document.getElementById("event-description").value = existing && existing.description ? existing.description : "";
     writeDetails("event", existing && existing.details);
+    document.getElementById("event-confluence").value = CellLog.confluenceFieldText(existing && existing.details);
+    syncEventConfluence();
     fillVesselChips(document.getElementById("event-vessel-chips"), document.getElementById("event-vessel"), document.getElementById("event-culture").value);
     eventDialog.showModal();
   }
@@ -566,7 +652,7 @@
       toast(result.attempts > 1 ? "已保存，并合并了同时写入的内容" : "已保存");
       return true;
     } catch (err) {
-      if (err && err.status === 401) {
+      if (isAuthFailure(err)) {
         clearToken();
         toast(err.message);
       } else if (err && err.name === "TypeError") {
@@ -596,6 +682,8 @@
       toast("从、到要是非负整数");
       return;
     }
+    var observe = document.getElementById("event-type").value === "观察";
+    details = CellLog.applyObservedConfluence(details, observe ? document.getElementById("event-confluence").value : "");
     var record = Object.assign({}, existing || {}, {
       id: existing ? existing.id : CellLog.makeId("evt"),
       date: document.getElementById("event-date").value,
@@ -720,8 +808,8 @@
 
   function clearToken() {
     state.token = "";
-    sessionStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(TOKEN_KEY);
+    storageSet(sessionStorage, TOKEN_KEY, null);
+    storageSet(localStorage, TOKEN_KEY, null);
     setEditorChrome();
     if (state.data) render();
   }
@@ -755,15 +843,17 @@
     try {
       var token = (await CellCrypto.decryptSecret(state.keyFile, password)).trim();
       if (!token) throw new Error("密钥文件无效");
-      sessionStorage.setItem(TOKEN_KEY, token);
-      if (remember) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
       state.token = token;
       unlockPassword.value = "";
-      rememberDevice.checked = false;
       unlockDialog.close();
+      storageSet(sessionStorage, TOKEN_KEY, token);
+      var kept = storageSet(localStorage, REMEMBER_KEY, remember ? "1" : "0");
+      if (remember) kept = storageSet(localStorage, TOKEN_KEY, token) && kept;
+      else storageSet(localStorage, TOKEN_KEY, null);
+      rememberDevice.checked = remember;
       setEditorChrome();
       render();
+      if (!kept && remember) toast("这台浏览器没能记住设备，关闭页面后需要再输入一次。");
       if (!editorName()) nameInput.focus();
       await refreshFromApi();
     } catch (err) {
@@ -787,7 +877,7 @@
       state.data = remote.data;
       render();
     } catch (err) {
-      if (err && err.status === 401) {
+      if (isAuthFailure(err)) {
         clearToken();
         toast("令牌无效或已过期。请用新令牌重新生成 data/editor.enc.json。");
         return;
@@ -798,8 +888,10 @@
 
   async function load() {
     renderClock();
-    nameInput.value = localStorage.getItem(NAME_KEY) || "";
-    state.token = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || "";
+    nameInput.value = storageGet(localStorage, NAME_KEY) || "";
+    rememberDevice.checked = rememberPreferred();
+    state.token = readStoredToken();
+    setEditorChrome();
     var stamp = Date.now();
     var logResponse;
     var keyResponse;
@@ -836,14 +928,20 @@
   }
 
   document.getElementById("edit-toggle").addEventListener("click", function () {
-    if (state.token) {
+    if (state.token && document.body.classList.contains("is-editor")) {
       lock();
+      return;
+    }
+    if (state.token) {
+      setEditorChrome();
+      if (state.data) render();
       return;
     }
     if (state.keyStatus === "ready") {
       unlockError.hidden = true;
       unlockError.textContent = "";
       unlockPassword.value = "";
+      rememberDevice.checked = rememberPreferred();
       unlockDialog.showModal();
       unlockPassword.focus();
       return;
@@ -896,7 +994,11 @@
     fillVesselChips(document.getElementById("plan-vessel-chips"), document.getElementById("plan-vessel"), document.getElementById("plan-culture").value);
   });
   nameInput.addEventListener("change", function () {
-    localStorage.setItem(NAME_KEY, nameInput.value.trim());
+    storageSet(localStorage, NAME_KEY, nameInput.value.trim());
+  });
+  document.getElementById("event-type").addEventListener("change", syncEventConfluence);
+  rememberDevice.addEventListener("change", function () {
+    persistRemember(rememberDevice.checked);
   });
   document.getElementById("main").addEventListener("click", function (event) {
     var button = event.target.closest("button[data-action]");

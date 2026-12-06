@@ -42,10 +42,18 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
+}
 
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
   min-height: 100vh;
   font-family: var(--sans);
   font-size: 17px;
@@ -83,6 +91,8 @@ button { cursor: pointer; }
   position: sticky;
   top: 0;
   z-index: 5;
+  max-width: 100%;
+  min-width: 0;
   padding: calc(0.7rem + env(safe-area-inset-top)) 1rem 0.55rem;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(14px);
@@ -127,10 +137,13 @@ h1 {
 .jump {
   display: flex;
   gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .jump a {
   flex: 1;
+  min-width: 0;
   min-height: 42px;
   display: flex;
   align-items: center;
@@ -156,6 +169,8 @@ h1 {
 
 main {
   width: min(40rem, calc(100% - 2rem));
+  max-width: 100%;
+  min-width: 0;
   margin: 0 auto;
   padding: 1rem 0 2.5rem;
 }
@@ -362,6 +377,8 @@ h3 {
   flex-wrap: wrap;
   gap: 0.4rem;
   margin: 0.2rem 0 0.8rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chips button {
@@ -418,6 +435,8 @@ label { display: grid; gap: 0.3rem; font-size: 0.92rem; }
 
 input, select, textarea {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: var(--tap);
   padding: 0.55rem 0.7rem;
   border-radius: 12px;
@@ -426,10 +445,28 @@ input, select, textarea {
   font-size: 16px;
 }
 
+input[type="date"],
+input[type="time"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+
 textarea { min-height: 6.5rem; resize: vertical; }
 
 dialog {
   width: min(32rem, 100%);
+  max-width: 100%;
   max-height: 92dvh;
   margin: auto;
   padding: 0;
@@ -438,16 +475,26 @@ dialog {
   background: var(--card);
   color: var(--ink);
   box-shadow: var(--shadow);
+  overflow-x: hidden;
 }
 
 dialog::backdrop { background: rgba(18, 22, 20, 0.48); }
 
 dialog form, .dialog-body {
+  max-width: 100%;
+  min-width: 0;
   max-height: 92dvh;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 1.15rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom));
   display: grid;
   gap: 0.75rem;
+}
+
+dialog form > *,
+.dialog-body > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 640px) {
@@ -503,7 +550,93 @@ summary { min-height: 44px; display: flex; align-items: center; }
   border-radius: 14px;
 }
 
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.55rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pair > * { min-width: 0; max-width: 100%; }
+
+@media (max-width: 480px) {
+  .when-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.density-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.density-card {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.65rem 0.6rem 0.7rem;
+  box-shadow: var(--shadow);
+}
+
+.density-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+}
+
+.density-row + .density-row {
+  margin-top: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.density-kicker,
+.density-today,
+.density-past,
+.density-vessel {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.density-kicker { color: var(--muted); }
+
+.density-vessel {
+  margin-top: 0;
+  font-weight: 650;
+}
+
+.density-past { color: var(--muted); font-size: 0.72rem; }
+
+.density-past small {
+  margin-left: 0.2rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.density-full { color: var(--overdue); font-weight: 650; }
+
+.density-note {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
 
 #toast {
   position: fixed;
