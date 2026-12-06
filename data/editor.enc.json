@@ -1,3 +1,9 @@
 {
-  "configured": false
+  "configured": true,
+  "kdf": "PBKDF2-SHA256",
+  "cipher": "AES-256-GCM",
+  "iterations": 600000,
+  "salt": "4Xxp9OBNj8ZOo+Jcc5+MTA==",
+  "iv": "UIy/735UR+MV304C",
+  "ciphertext": "i2joH9c7hN0oc6g0Xhrv+II9La9P59o44QsWPsShqaE3emq6RWucawVHN6H8WrFDicc0n9lYqVc="
 }
