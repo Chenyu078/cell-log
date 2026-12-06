@@ -47,10 +47,10 @@
       "vessels": [
         {
           "type": "皿",
-          "count": 9,
-          "confluence": 100,
-          "confluenceLabel": "100%",
-          "note": "已铺满，今天按计划 9 传 36",
+          "count": 39,
+          "confluence": null,
+          "confluenceLabel": "",
+          "note": "12/6 由 9 皿传 39 皿，待观察",
           "updatedAt": "2026-12-06"
         }
       ]
@@ -131,6 +131,20 @@
         "confluenceMax": 100
       },
       "by": null
+    },
+    {
+      "id": "evt-20261206-293t-passage",
+      "date": "2026-12-06",
+      "time": "18:13",
+      "cultureId": "293t",
+      "type": "传代",
+      "vessel": "皿",
+      "description": "皿 9 传 39",
+      "details": {
+        "fromCount": 9,
+        "toCount": 39
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -141,9 +155,9 @@
       "cultureId": "293t",
       "type": "传代",
       "vessel": "皿",
-      "description": "皿 9 传 36",
-      "done": false,
-      "doneAt": null,
+      "description": "皿 9 传 36（实际 9 传 39）",
+      "done": true,
+      "doneAt": "2026-12-06T18:13:00+08:00",
       "doneBy": null,
       "details": {
         "fromCount": 9,
