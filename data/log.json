@@ -25,7 +25,7 @@
           "count": 2,
           "confluence": 90,
           "confluenceLabel": "90%+",
-          "note": "汇合很高，今天传代",
+          "note": "汇合很高，12/6 未传，12/7 传代",
           "updatedAt": "2026-12-06"
         },
         {
@@ -33,7 +33,7 @@
           "count": 2,
           "confluence": 85,
           "confluenceLabel": "80–90%",
-          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；建议今明两天传代",
+          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；12/7 传代",
           "updatedAt": "2026-12-06"
         },
         {
@@ -283,7 +283,7 @@
     },
     {
       "id": "plan-20261206-hrcec-t25",
-      "date": "2026-12-06",
+      "date": "2026-12-07",
       "dateEnd": null,
       "cultureId": "hrcec",
       "type": "传代",
@@ -296,8 +296,8 @@
     },
     {
       "id": "plan-20261206-hrcec-dish",
-      "date": "2026-12-06",
-      "dateEnd": "2026-12-07",
+      "date": "2026-12-07",
+      "dateEnd": null,
       "cultureId": "hrcec",
       "type": "传代",
       "vessel": "皿",
