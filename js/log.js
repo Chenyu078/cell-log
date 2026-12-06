@@ -4,7 +4,7 @@
   root.CellLog = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   var TIMEZONE = "Asia/Shanghai";
-  var TYPES = ["换液", "传代", "处理", "观察", "接种平板克隆", "其他"];
+  var TYPES = ["换液", "传代", "处理", "观察", "接种平板克隆", "冻存", "其他"];
   var TYPE_RANK = { 传代: 0, 处理: 1, 换液: 2, 观察: 3, 接种平板克隆: 4, 其他: 5 };
   var CLONE_DURATION_DAYS = 14;
   var DEFAULT_MEDIA_DAYS = 2;

@@ -30,10 +30,10 @@
         },
         {
           "type": "皿",
-          "count": 6,
+          "count": 2,
           "confluence": 85,
           "confluenceLabel": "80–90%",
-          "note": "12/6 用 1 皿接种平板克隆，剩 6 皿；建议今明两天传代",
+          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；建议今明两天传代",
           "updatedAt": "2026-12-06"
         },
         {
@@ -246,6 +246,19 @@
         "batchId": "evt-20261206-hrcec-clone-5000",
         "groupOf": "20261206-hrcec-clone",
         "durationEstimate": "粗估：按 HRCEC 倍增约 48 小时，低密度组约 12 天长到 50 个细胞以上的克隆，密度每高一档提前约 1 天，以免连片；按观察调整"
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-freeze",
+      "date": "2026-12-06",
+      "time": "20:51",
+      "cultureId": "hrcec",
+      "type": "冻存",
+      "vessel": "皿",
+      "description": "冻存 4 皿细胞",
+      "details": {
+        "fromCount": 4
       },
       "by": null
     }
