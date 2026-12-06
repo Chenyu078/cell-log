@@ -38,10 +38,10 @@
         },
         {
           "type": "孔板",
-          "count": 50,
+          "count": 49,
           "confluence": null,
           "confluenceLabel": "",
-          "note": "12/6 接种平板克隆，1000–5000 个/孔各 10 块",
+          "note": "12/6 接种平板克隆，1000/2000/3000/5000 个/孔各 10 块，4000 个/孔 9 块",
           "updatedAt": "2026-12-06"
         }
       ]
@@ -218,9 +218,9 @@
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "接种 10 块孔板，每孔 4000 个细胞（同批 1 皿接种 50 块，1000–5000 个/孔各 10 块），预计 9 天",
+      "description": "接种 9 块孔板，每孔 4000 个细胞（同批 1 皿接种 49 块：4000 个/孔 9 块，其余各 10 块），预计 9 天",
       "details": {
-        "plateCount": 10,
+        "plateCount": 9,
         "cellsPerWell": 4000,
         "durationDays": 9,
         "treatment": "4000 个/孔",
