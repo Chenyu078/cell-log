@@ -1,0 +1,122 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const log = require("../js/log.js");
+
+const root = path.join(__dirname, "..");
+const data = JSON.parse(fs.readFileSync(path.join(root, "data/log.json"), "utf8"));
+
+test("Shanghai date flips at UTC+8 midnight", function () {
+  assert.equal(log.shanghaiDate(new Date("2026-12-05T15:59:00Z")), "2026-12-05");
+  assert.equal(log.shanghaiDate(new Date("2026-12-05T16:00:00Z")), "2026-12-06");
+  assert.equal(log.shanghaiISO(new Date("2026-12-05T16:00:00Z")), "2026-12-06T00:00:00+08:00");
+  assert.equal(log.daysBetween("2026-12-31", "2027-01-02"), 2);
+});
+
+test("seed inventory and wording", function () {
+  const hrcec = data.cultures.find((item) => item.id === "hrcec");
+  const t293 = data.cultures.find((item) => item.id === "293t");
+  assert.deepEqual(hrcec.vessels.map((item) => [item.type, item.count]), [
+    ["T75", 8],
+    ["T25", 2],
+    ["皿", 7],
+  ]);
+  assert.deepEqual(t293.vessels.map((item) => [item.type, item.count]), [["皿", 9]]);
+  assert.equal(JSON.stringify(data).includes("细胞皿"), false);
+  assert.equal(log.vesselLabel("细胞皿"), "皿");
+});
+
+test("6 December 2026 is three undone tasks, one upcoming, no invented advice", function () {
+  const view = log.derive(data, "2026-12-06");
+  assert.deepEqual(view.todayPlans.map((item) => item.id), [
+    "plan-20261206-293t-passage",
+    "plan-20261206-hrcec-t25",
+    "plan-20261206-hrcec-dish",
+  ]);
+  assert.equal(view.overdue.length, 0);
+  assert.deepEqual(view.upcoming.map((item) => item.id), ["plan-20261208-hrcec-t75"]);
+  assert.equal(view.suggestions.length, 0);
+  assert.equal(view.suggestions.some((item) => /传代日期|上次传代/.test(item.text)), false);
+});
+
+test("window plan stays due on the end date and media advice starts at two days", function () {
+  const onSeventh = log.derive(data, "2026-12-07");
+  assert.deepEqual(onSeventh.overdue.map((item) => item.id), [
+    "plan-20261206-293t-passage",
+    "plan-20261206-hrcec-t25",
+  ]);
+  assert.deepEqual(onSeventh.todayPlans.map((item) => item.id), ["plan-20261206-hrcec-dish"]);
+  assert.equal(onSeventh.suggestions.length, 2);
+  assert.ok(onSeventh.suggestions.every((item) => item.kind === "media"));
+
+  const onEighth = log.derive(data, "2026-12-08");
+  assert.deepEqual(onEighth.todayPlans.map((item) => item.id), ["plan-20261208-hrcec-t75"]);
+  assert.equal(onEighth.overdue.length, 3);
+  assert.equal(onEighth.suggestions.filter((item) => item.kind === "passage").length, 0);
+});
+
+test("high confluence suggests passage only when no open plan exists", function () {
+  const quiet = log.derive({ cultures: [{ id: "hrcec", name: "HRCEC", vessels: [] }], events: [], plans: [] }, "2026-12-06");
+  assert.deepEqual(quiet.suggestions, []);
+
+  const bare = {
+    cultures: [{ id: "hrcec", name: "HRCEC", vessels: [{ type: "皿", count: 1, confluence: 95, confluenceLabel: "95%" }] }],
+    events: [],
+    plans: [],
+  };
+  const hinted = log.derive(bare, "2026-12-06");
+  assert.equal(hinted.suggestions.length, 1);
+  assert.equal(hinted.suggestions[0].kind, "passage");
+  assert.equal(/20\d\d-\d\d-\d\d/.test(hinted.suggestions[0].text), false);
+
+  bare.plans.push({ id: "p", date: "2026-12-06", cultureId: "hrcec", type: "传代", vessel: "皿", description: "皿传代", done: false });
+  assert.equal(log.derive(bare, "2026-12-06").suggestions.length, 0);
+});
+
+test("operations reapply onto a newer file without dropping the other edit", function () {
+  const base = {
+    schemaVersion: 1,
+    noteFromAssistant: "keep",
+    cultures: [
+      { id: "hrcec", name: "HRCEC", vessels: [{ type: "T75", count: 8 }] },
+      { id: "293t", name: "293T", vessels: [{ type: "皿", count: 9 }] },
+    ],
+    events: [],
+    plans: [{ id: "plan-1", date: "2026-12-06", cultureId: "293t", type: "传代", vessel: "皿", description: "皿 9 传 36", done: false }],
+  };
+  const withOther = log.applyOp(base, {
+    type: "add-event",
+    event: { id: "evt-other", date: "2026-12-06", cultureId: "hrcec", type: "观察", vessel: "T75", description: "别人先写的" },
+  });
+  const merged = log.applyOp(withOther, {
+    type: "add-event",
+    event: { id: "evt-ours", date: "2026-12-06", cultureId: "293t", type: "传代", vessel: "细胞皿", description: "9 传 36", by: "甲" },
+  });
+  assert.equal(merged.events.length, 2);
+  assert.equal(merged.events.find((item) => item.id === "evt-ours").vessel, "皿");
+  assert.equal(merged.noteFromAssistant, "keep");
+  const done = log.applyOp(merged, { type: "set-plan-done", id: "plan-1", done: true, doneAt: "2026-12-06T10:00:00+08:00", doneBy: "甲" });
+  assert.equal(done.plans[0].done, true);
+  assert.equal(done.events.length, 2);
+  const stock = log.applyOp(done, {
+    type: "update-culture",
+    culture: { id: "hrcec", name: "HRCEC", vessels: [{ type: "皿", count: 3, confluenceLabel: "80-90", note: "形态正常" }] },
+  });
+  assert.equal(stock.cultures.length, 2);
+  assert.equal(stock.cultures[1].id, "293t");
+  assert.equal(stock.cultures[0].vessels[0].count, 3);
+  assert.equal(stock.cultures[0].vessels[0].confluenceLabel, "80–90%");
+  assert.equal(stock.cultures[0].vessels[0].confluence, 85);
+  assert.throws(function () {
+    log.applyOp(stock, { type: "set-plan-done", id: "missing", done: true });
+  }, /最新记录/);
+});
+
+test("confluence text and event order", function () {
+  assert.deepEqual(log.parseConfluence("90+"), { confluence: 90, confluenceLabel: "90%+" });
+  assert.deepEqual(log.parseConfluence("100%"), { confluence: 100, confluenceLabel: "100%" });
+  const ordered = log.sortedEvents(data.events).map((item) => item.id);
+  assert.equal(ordered[0].startsWith("evt-20261206"), true);
+  assert.equal(ordered.at(-1).startsWith("evt-20261205"), true);
+});
