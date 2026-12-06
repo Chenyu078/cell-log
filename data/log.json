@@ -30,10 +30,18 @@
         },
         {
           "type": "皿",
-          "count": 7,
+          "count": 6,
           "confluence": 85,
           "confluenceLabel": "80–90%",
-          "note": "形态正常，建议今明两天传代",
+          "note": "12/6 用 1 皿接种平板克隆，剩 6 皿；建议今明两天传代",
+          "updatedAt": "2026-12-06"
+        },
+        {
+          "type": "孔板",
+          "count": 50,
+          "confluence": null,
+          "confluenceLabel": "",
+          "note": "12/6 接种平板克隆，1000–5000 个/孔各 10 块",
           "updatedAt": "2026-12-06"
         }
       ]
@@ -145,6 +153,32 @@
         "toCount": 39
       },
       "by": null
+    },
+    {
+      "id": "evt-20261206-hrcec-clone",
+      "date": "2026-12-06",
+      "time": "18:15",
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "用 1 皿接种 50 块孔板，每孔 1000、2000、3000、4000、5000 个细胞各 10 块，预计 14 天",
+      "details": {
+        "plateCount": 50,
+        "durationDays": 14,
+        "treatment": "每孔 1000/2000/3000/4000/5000 个细胞各 10 块",
+        "sourceVessel": "皿",
+        "sourceCount": 1,
+        "cellsPerWellGroups": [
+          1000,
+          2000,
+          3000,
+          4000,
+          5000
+        ],
+        "platesPerGroup": 10,
+        "batchId": "evt-20261206-hrcec-clone"
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -202,6 +236,24 @@
       "done": false,
       "doneAt": null,
       "doneBy": null,
+      "by": null
+    },
+    {
+      "id": "plan-clone-evt-20261206-hrcec-clone",
+      "date": "2026-12-20",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "接种平板克隆",
+      "vessel": "孔板",
+      "description": "平板克隆结束/染色（每孔 1000/2000/3000/4000/5000 个细胞各 10 块）",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "details": {
+        "batchId": "evt-20261206-hrcec-clone",
+        "seedEventId": "evt-20261206-hrcec-clone",
+        "durationDays": 14
+      },
       "by": null
     }
   ]
