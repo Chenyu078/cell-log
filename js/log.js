@@ -508,6 +508,266 @@
     return String(value || "").replace(/\s+/g, " ").trim();
   }
 
+  function doublingHoursFor(culture) {
+    var value = culture && Number(culture.doublingHours);
+    if (Number.isFinite(value) && value > 0) return value;
+    var id = String((culture && culture.id) || "").replace(/\s+/g, "").toLowerCase();
+    var name = String((culture && culture.name) || "").replace(/\s+/g, "").toLowerCase();
+    if (id === "hrcec" || name === "hrcec") return 48;
+    if (id === "293t" || name === "293t") return 24;
+    return 48;
+  }
+
+  function estimateConfluence(percent, hoursElapsed, doublingHours) {
+    var start = Number(percent);
+    if (!Number.isFinite(start)) return null;
+    if (start >= 100) return 100;
+    if (start <= 0) return 0;
+    var hours = Number(hoursElapsed);
+    if (!Number.isFinite(hours) || hours <= 0) return start;
+    var doubling = Number(doublingHours);
+    if (!Number.isFinite(doubling) || doubling <= 0) return Math.min(100, start);
+    var capacity = 100;
+    var rate = Math.LN2 / doubling;
+    var next = capacity / (1 + (capacity / start - 1) * Math.exp(-rate * hours));
+    if (!Number.isFinite(next) || next >= 100) return 100;
+    if (next < 0) return 0;
+    return next;
+  }
+
+  function formatGrown(value) {
+    if (value == null || !Number.isFinite(Number(value))) return "暂无";
+    var rounded = Math.round(Number(value));
+    if (rounded >= 100) return "已长满";
+    if (rounded <= 0) return "0%";
+    return rounded + "%";
+  }
+
+  function formatSlashDay(iso) {
+    var match = dayMatch(iso);
+    if (!match) return "";
+    return Number(match[2]) + "/" + Number(match[3]);
+  }
+
+  function clockStamp(date, time) {
+    var match = dayMatch(date);
+    if (!match) return "";
+    var day = match[1] + "-" + match[2] + "-" + match[3];
+    var clock = "";
+    var timeMatch = /^(\d{2}):(\d{2})/.exec(time || "");
+    if (timeMatch) clock = timeMatch[1] + ":" + timeMatch[2];
+    return day + "T" + clock;
+  }
+
+  function hoursFrom(fromDate, toDate) {
+    var days = daysBetween(fromDate, toDate);
+    if (days == null || days <= 0) return 0;
+    return days * 24;
+  }
+
+  function confluenceDetails(input) {
+    var parsed = parseConfluence(input);
+    if (parsed.confluence == null) return null;
+    var raw = String(input || "").trim();
+    var range = raw.match(/(\d+(?:\.\d+)?)\s*[%％]?\s*[-~–—到至]\s*(\d+(?:\.\d+)?)/);
+    if (range) return { confluenceMin: Number(range[1]), confluenceMax: Number(range[2]) };
+    if (/[+＋]/.test(raw)) return { confluenceMin: parsed.confluence };
+    return { confluenceMin: parsed.confluence, confluenceMax: parsed.confluence };
+  }
+
+  function confluenceFieldText(details) {
+    if (!details) return "";
+    var min = details.confluenceMin;
+    var max = details.confluenceMax;
+    var hasMin = typeof min === "number" && Number.isFinite(min);
+    var hasMax = typeof max === "number" && Number.isFinite(max);
+    if (hasMin && hasMax) {
+      if (min === max) return trimNum(min);
+      return trimNum(Math.min(min, max)) + "–" + trimNum(Math.max(min, max));
+    }
+    if (hasMin) return trimNum(min) + "+";
+    return "";
+  }
+
+  function eventConfluence(details) {
+    if (!details) return null;
+    var min = details.confluenceMin;
+    var max = details.confluenceMax;
+    var hasMin = typeof min === "number" && Number.isFinite(min);
+    var hasMax = typeof max === "number" && Number.isFinite(max);
+    if (!hasMin && !hasMax) return null;
+    if (hasMin && hasMax) {
+      var low = Math.min(min, max);
+      var high = Math.max(min, max);
+      if (low === high) return { value: low, label: trimNum(low) + "%" };
+      return {
+        value: Math.round(((low + high) / 2) * 10) / 10,
+        label: trimNum(low) + "–" + trimNum(high) + "%",
+      };
+    }
+    if (hasMin) return { value: min, label: trimNum(min) + "%+" };
+    return { value: max, label: trimNum(max) + "%" };
+  }
+
+  function applyObservedConfluence(details, raw) {
+    var next = Object.assign({}, details || {});
+    delete next.confluenceMin;
+    delete next.confluenceMax;
+    var parsed = confluenceDetails(raw);
+    if (!parsed) return next;
+    if (parsed.confluenceMin != null) next.confluenceMin = parsed.confluenceMin;
+    if (parsed.confluenceMax != null) next.confluenceMax = parsed.confluenceMax;
+    return next;
+  }
+
+  function dilutionFactor(details) {
+    if (!details || typeof details !== "object") return null;
+    var text = details.splitRatio == null ? "" : String(details.splitRatio);
+    var match = text.match(/(\d+(?:\.\d+)?)\s*[:：/比]\s*(\d+(?:\.\d+)?)/);
+    if (match) {
+      var left = Number(match[1]);
+      var right = Number(match[2]);
+      if (left > 0 && right > 0) return right / left;
+    }
+    if (typeof details.fromCount === "number" && typeof details.toCount === "number" && details.fromCount > 0 && details.toCount > 0) {
+      return details.toCount / details.fromCount;
+    }
+    return null;
+  }
+
+  function vesselHits(eventVessel, type) {
+    var vessel = vesselLabel(eventVessel);
+    if (!type) return !vessel || vessel === "全部";
+    if (vessel === type || vessel === "全部") return true;
+    return false;
+  }
+
+  function latestDensity(culture, events, type) {
+    var best = null;
+    function consider(item) {
+      if (!item || !item.date || item.value == null) return;
+      if (!best || item.stamp >= best.stamp) best = item;
+    }
+    (culture.vessels || []).forEach(function (vessel) {
+      if (!vessel || vesselLabel(vessel.type) !== type) return;
+      var value = confluenceNumber(vessel);
+      if (value == null) return;
+      var date = String(vessel.updatedAt || culture.updatedAt || "").slice(0, 10);
+      var label = confluenceText(vessel);
+      consider({
+        value: value,
+        label: label || trimNum(value) + "%",
+        date: date,
+        stamp: clockStamp(date, ""),
+      });
+    });
+    (events || []).forEach(function (event) {
+      if (!event || event.cultureId !== culture.id || event.type !== "观察") return;
+      if (!vesselHits(event.vessel, type)) return;
+      var parsed = eventConfluence(event.details);
+      if (!parsed) return;
+      var date = String(event.date || "").slice(0, 10);
+      consider({
+        value: parsed.value,
+        label: parsed.label,
+        date: date,
+        stamp: clockStamp(event.date, event.time),
+      });
+    });
+    return best;
+  }
+
+  function latestPassageAfter(events, cultureId, type, afterStamp) {
+    var best = null;
+    (events || []).forEach(function (event) {
+      if (!event || event.cultureId !== cultureId || event.type !== "传代") return;
+      if (!vesselHits(event.vessel, type)) return;
+      var date = String(event.date || "").slice(0, 10);
+      var item = { date: date, stamp: clockStamp(event.date, event.time), details: event.details || null };
+      if (!item.date || !(item.stamp > afterStamp)) return;
+      if (!best || item.stamp >= best.stamp) best = item;
+    });
+    return best;
+  }
+
+  function vesselTypesFor(culture, events) {
+    var types = [];
+    function add(type) {
+      var label = vesselLabel(type);
+      if (!label || label === "全部") return;
+      if (types.indexOf(label) === -1) types.push(label);
+    }
+    (culture.vessels || []).forEach(function (vessel) {
+      add(vessel && vessel.type);
+    });
+    (events || []).forEach(function (event) {
+      if (!event || event.cultureId !== culture.id) return;
+      if (event.type !== "观察" && event.type !== "传代") return;
+      add(event.vessel);
+    });
+    return types;
+  }
+
+  function presentNumber(value) {
+    var text = formatGrown(value);
+    return { todayText: text, full: text === "已长满", pending: false };
+  }
+
+  function densityRow(culture, events, type, today) {
+    var record = latestDensity(culture, events, type);
+    var row = {
+      vessel: type,
+      pastLabel: record ? record.label : "",
+      pastDate: record ? record.date : "",
+      pastDateText: record ? formatSlashDay(record.date) : "",
+      todayText: "暂无",
+      full: false,
+      pending: false,
+    };
+    if (!record) return row;
+    var passage = latestPassageAfter(events, culture.id, type, record.stamp);
+    if (passage && passage.date && passage.date <= today) {
+      var factor = dilutionFactor(passage.details);
+      if (!factor) {
+        row.todayText = "传代后待观察";
+        row.pending = true;
+        return row;
+      }
+      var seeded = record.value / factor;
+      var sincePassage = hoursFrom(passage.date, today);
+      var grown = sincePassage <= 0 ? seeded : estimateConfluence(seeded, sincePassage, doublingHoursFor(culture));
+      return Object.assign(row, presentNumber(grown));
+    }
+    var hours = hoursFrom(record.date, today);
+    if (hours <= 0) {
+      if (record.value >= 100) {
+        row.todayText = "已长满";
+        row.full = true;
+      } else {
+        row.todayText = record.label;
+      }
+      return row;
+    }
+    return Object.assign(row, presentNumber(estimateConfluence(record.value, hours, doublingHoursFor(culture))));
+  }
+
+  function cultureDensity(data, today) {
+    var day = today || shanghaiDate();
+    return ((data && data.cultures) || []).filter(Boolean).map(function (culture) {
+      var types = vesselTypesFor(culture, (data && data.events) || []);
+      var rows = types.map(function (type) {
+        return densityRow(culture, data.events, type, day);
+      });
+      if (!rows.length) rows = [densityRow(culture, data.events, "", day)];
+      return {
+        id: culture.id || "",
+        name: culture.name || culture.id || "未命名",
+        doublingHours: doublingHoursFor(culture),
+        rows: rows,
+      };
+    });
+  }
+
   return {
     TIMEZONE: TIMEZONE,
     TYPES: TYPES,
@@ -536,5 +796,11 @@
     cultureIdFromName: cultureIdFromName,
     parseRepository: parseRepository,
     oneLine: oneLine,
+    doublingHoursFor: doublingHoursFor,
+    estimateConfluence: estimateConfluence,
+    confluenceDetails: confluenceDetails,
+    confluenceFieldText: confluenceFieldText,
+    applyObservedConfluence: applyObservedConfluence,
+    cultureDensity: cultureDensity,
   };
 });

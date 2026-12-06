@@ -8,6 +8,7 @@
     {
       "id": "hrcec",
       "name": "HRCEC",
+      "doublingHours": 48,
       "note": "",
       "updatedAt": "2026-12-06",
       "vessels": [
@@ -40,6 +41,7 @@
     {
       "id": "293t",
       "name": "293T",
+      "doublingHours": 24,
       "note": "",
       "updatedAt": "2026-12-06",
       "vessels": [
