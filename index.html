@@ -120,9 +120,27 @@
       <label id="event-confluence-field" hidden>汇合
         <input id="event-confluence" type="text" maxlength="40" inputmode="decimal" placeholder="80–90、90+ 或 100" autocomplete="off">
       </label>
+      <label id="event-colony-field" hidden>克隆记录
+        <input id="event-colony" type="text" maxlength="80" placeholder="克隆数或大小，如 20 个、1–2 mm" autocomplete="off">
+      </label>
+      <div id="event-clone-fields" class="stack" hidden>
+        <label>孔板数量
+          <input id="event-plate-count" type="number" min="1" step="1" inputmode="numeric" placeholder="几块六孔板">
+        </label>
+        <label>每孔细胞数（可选）
+          <input id="event-cells-per-well" type="number" min="0" step="1" inputmode="numeric">
+        </label>
+        <label>分组/处理（可选）
+          <input id="event-treatment" type="text" maxlength="200" placeholder="如对照组、加药" autocomplete="off">
+        </label>
+        <label>预计天数
+          <input id="event-duration" type="number" min="1" step="1" inputmode="numeric" value="14">
+        </label>
+      </div>
       <label>描述
         <textarea id="event-description" required maxlength="2000"></textarea>
       </label>
+      <label id="event-end-batch-field" class="check" hidden><input id="event-end-batch" type="checkbox">这批平板克隆已结束</label>
       <details>
         <summary>可选细节</summary>
         <div class="stack">

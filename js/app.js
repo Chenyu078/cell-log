@@ -2,7 +2,7 @@
   var TOKEN_KEY = "celllog.token";
   var REMEMBER_KEY = "celllog.rememberDevice";
   var NAME_KEY = "celllog.editorName";
-  var VESSEL_PRESETS = ["T75", "T25", "皿", "全部"];
+  var VESSEL_PRESETS = ["T75", "T25", "皿", "孔板", "全部"];
 
   var state = {
     data: null,
@@ -389,7 +389,7 @@
     var many = card.rows.length > 1;
     card.rows.forEach(function (row) {
       var block = el("div", { className: "density-row" });
-      if (many && row.vessel) block.append(el("p", { className: "density-vessel", text: row.vessel }));
+      if ((many || row.kind === "clone") && row.vessel) block.append(el("p", { className: "density-vessel", text: row.vessel }));
       var today = el("p", { className: "density-today" });
       today.append(document.createTextNode("今日预计："));
       today.append(el("span", { className: row.full ? "density-full" : "", text: row.todayText }));
@@ -442,7 +442,7 @@
     (culture && culture.vessels || []).forEach(function (vessel) {
       if (vessel.type && types.indexOf(vessel.type) === -1) types.push(vessel.type);
     });
-    types.forEach(function (type) {
+      types.forEach(function (type) {
       if (seen[type]) return;
       seen[type] = true;
       var button = el("button", {
@@ -452,9 +452,32 @@
       button.addEventListener("click", function () {
         input.value = type;
         fillVesselChips(container, input, cultureId);
+        if (container.id === "event-vessel-chips") syncEventExtras();
       });
       container.append(button);
     });
+  }
+
+  function syncEventExtras() {
+    var type = document.getElementById("event-type").value;
+    var vessel = document.getElementById("event-vessel").value.trim();
+    var clone = type === "接种平板克隆";
+    document.getElementById("event-confluence-field").hidden = type !== "观察";
+    document.getElementById("event-colony-field").hidden = !(type === "观察" && (vessel === "孔板" || vessel === "全部"));
+    document.getElementById("event-clone-fields").hidden = !clone;
+    document.getElementById("event-description").required = !clone;
+    document.getElementById("event-end-batch-field").hidden = !(type === "处理" || type === "其他");
+    if (!clone) return;
+    var vesselInput = document.getElementById("event-vessel");
+    var duration = document.getElementById("event-duration");
+    if (!duration.value) duration.value = "14";
+    if (vesselInput.value.trim() === "孔板") return;
+    vesselInput.value = "孔板";
+    fillVesselChips(
+      document.getElementById("event-vessel-chips"),
+      vesselInput,
+      document.getElementById("event-culture").value
+    );
   }
 
   function readDetails(prefix, previous) {
@@ -483,12 +506,6 @@
     return details;
   }
 
-  function syncEventConfluence() {
-    var field = document.getElementById("event-confluence-field");
-    if (!field) return;
-    field.hidden = document.getElementById("event-type").value !== "观察";
-  }
-
   function writeDetails(prefix, details) {
     var data = details || {};
     document.getElementById(prefix + "-split").value = data.splitRatio || "";
@@ -509,10 +526,17 @@
     document.getElementById("event-date").value = existing && existing.date ? existing.date : CellLog.shanghaiDate();
     document.getElementById("event-time").value = existing && existing.time ? existing.time : "";
     document.getElementById("event-description").value = existing && existing.description ? existing.description : "";
-    writeDetails("event", existing && existing.details);
-    document.getElementById("event-confluence").value = CellLog.confluenceFieldText(existing && existing.details);
-    syncEventConfluence();
+    var eventDetails = (existing && existing.details) || {};
+    writeDetails("event", eventDetails);
+    document.getElementById("event-confluence").value = CellLog.confluenceFieldText(eventDetails);
+    document.getElementById("event-plate-count").value = eventDetails.plateCount == null ? "" : eventDetails.plateCount;
+    document.getElementById("event-cells-per-well").value = eventDetails.cellsPerWell == null ? "" : eventDetails.cellsPerWell;
+    document.getElementById("event-treatment").value = eventDetails.treatment || "";
+    document.getElementById("event-duration").value = eventDetails.durationDays == null ? "14" : eventDetails.durationDays;
+    document.getElementById("event-colony").value = eventDetails.colonyRecord || "";
+    document.getElementById("event-end-batch").checked = eventDetails.ended === true;
     fillVesselChips(document.getElementById("event-vessel-chips"), document.getElementById("event-vessel"), document.getElementById("event-culture").value);
+    syncEventExtras();
     eventDialog.showModal();
   }
 
@@ -562,7 +586,7 @@
     noteInput.maxLength = 200;
     noteInput.value = vessel && vessel.note ? vessel.note : "";
     var chips = el("div", { className: "chips" });
-    ["T75", "T25", "皿"].forEach(function (type) {
+    ["T75", "T25", "皿", "孔板"].forEach(function (type) {
       var button = el("button", { text: type, attrs: { type: "button" } });
       button.addEventListener("click", function () {
         typeInput.value = type;
@@ -682,16 +706,75 @@
       toast("从、到要是非负整数");
       return;
     }
-    var observe = document.getElementById("event-type").value === "观察";
+    var type = document.getElementById("event-type").value;
+    var observe = type === "观察";
     details = CellLog.applyObservedConfluence(details, observe ? document.getElementById("event-confluence").value : "");
+    if (observe && !document.getElementById("event-colony-field").hidden) {
+      var colony = document.getElementById("event-colony").value.trim();
+      if (colony) details.colonyRecord = colony;
+      else delete details.colonyRecord;
+    } else {
+      delete details.colonyRecord;
+    }
+    delete details.ended;
+    if ((type === "处理" || type === "其他") && document.getElementById("event-end-batch").checked) {
+      details.ended = true;
+      if (!details.batchId && state.data) {
+        var active = CellLog.activeCloneBatches(state.data).filter(function (batch) {
+          return batch.cultureId === document.getElementById("event-culture").value;
+        });
+        if (active.length) details.batchId = active[active.length - 1].id;
+      }
+      if (!document.getElementById("event-vessel").value.trim()) document.getElementById("event-vessel").value = "孔板";
+    }
+    if (type === "接种平板克隆") {
+      var plates = Number(document.getElementById("event-plate-count").value);
+      if (!Number.isInteger(plates) || plates < 1) {
+        toast("孔板数量要是正整数");
+        return;
+      }
+      var duration = Number(document.getElementById("event-duration").value || "14");
+      if (!Number.isInteger(duration) || duration < 1) {
+        toast("预计天数要是正整数");
+        return;
+      }
+      var cellsRaw = document.getElementById("event-cells-per-well").value.trim();
+      if (cellsRaw && (!/^\d+$/.test(cellsRaw))) {
+        toast("每孔细胞数要是非负整数");
+        return;
+      }
+      var treatment = document.getElementById("event-treatment").value.trim();
+      details.plateCount = plates;
+      details.durationDays = duration;
+      if (cellsRaw) details.cellsPerWell = Number(cellsRaw);
+      else delete details.cellsPerWell;
+      if (treatment) details.treatment = treatment;
+      else delete details.treatment;
+      details.batchId = (existing && existing.details && existing.details.batchId) || (existing && existing.id) || "";
+      document.getElementById("event-vessel").value = "孔板";
+    } else {
+      delete details.plateCount;
+      delete details.cellsPerWell;
+      delete details.treatment;
+      delete details.durationDays;
+    }
+    var description = document.getElementById("event-description").value.trim();
+    var recordId = existing ? existing.id : CellLog.makeId("evt");
+    if (type === "接种平板克隆" && !details.batchId) details.batchId = recordId;
+    if (type === "接种平板克隆" && !description) {
+      description = "接种 " + details.plateCount + " 块孔板";
+      if (details.cellsPerWell != null) description += "，每孔 " + details.cellsPerWell + " 个细胞";
+      if (details.treatment) description += "，" + details.treatment;
+      description += "，预计 " + details.durationDays + " 天";
+    }
     var record = Object.assign({}, existing || {}, {
-      id: existing ? existing.id : CellLog.makeId("evt"),
+      id: recordId,
       date: document.getElementById("event-date").value,
       time: document.getElementById("event-time").value,
       cultureId: document.getElementById("event-culture").value,
-      type: document.getElementById("event-type").value,
+      type: type,
       vessel: document.getElementById("event-vessel").value.trim(),
-      description: document.getElementById("event-description").value.trim(),
+      description: description,
       details: details,
       by: existing && existing.by ? existing.by : name,
     });
@@ -996,7 +1079,8 @@
   nameInput.addEventListener("change", function () {
     storageSet(localStorage, NAME_KEY, nameInput.value.trim());
   });
-  document.getElementById("event-type").addEventListener("change", syncEventConfluence);
+  document.getElementById("event-type").addEventListener("change", syncEventExtras);
+  document.getElementById("event-vessel").addEventListener("input", syncEventExtras);
   rememberDevice.addEventListener("change", function () {
     persistRemember(rememberDevice.checked);
   });
