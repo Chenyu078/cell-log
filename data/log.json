@@ -17,15 +17,7 @@
           "count": 8,
           "confluence": 35,
           "confluenceLabel": "30–40%",
-          "note": "状态好，预计 12/8–12/9 可传",
-          "updatedAt": "2026-12-06"
-        },
-        {
-          "type": "T25",
-          "count": 2,
-          "confluence": 90,
-          "confluenceLabel": "90%+",
-          "note": "汇合很高，12/6 未传，12/7 传代",
+          "note": "12/7 已换液；12/8 复查，决定是否传代",
           "updatedAt": "2026-12-06"
         },
         {
@@ -33,7 +25,7 @@
           "count": 2,
           "confluence": 85,
           "confluenceLabel": "80–90%",
-          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；12/7 传代",
+          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；12/7 未传，待传代",
           "updatedAt": "2026-12-06"
         },
         {
@@ -55,11 +47,11 @@
       "vessels": [
         {
           "type": "皿",
-          "count": 39,
+          "count": 27,
           "confluence": null,
           "confluenceLabel": "",
-          "note": "12/6 由 9 皿传 39 皿，待观察",
-          "updatedAt": "2026-12-06"
+          "note": "12/6 由 9 皿传 39 皿；12/7 实验用掉 12 皿，剩 27 皿",
+          "updatedAt": "2026-12-07"
         }
       ]
     }
@@ -261,6 +253,47 @@
         "fromCount": 4
       },
       "by": null
+    },
+    {
+      "id": "evt-20261207-hrcec-t25-used",
+      "date": "2026-12-07",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "其他",
+      "vessel": "T25",
+      "description": "实验用掉 2 个 T25",
+      "details": {
+        "fromCount": 2,
+        "toCount": 0
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261207-hrcec-t75-media",
+      "date": "2026-12-07",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "换液",
+      "vessel": "T75",
+      "description": "T75 全部换液（8 瓶）",
+      "details": {
+        "count": 8
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261207-293t-used",
+      "date": "2026-12-07",
+      "time": null,
+      "cultureId": "293t",
+      "type": "其他",
+      "vessel": "皿",
+      "description": "实验用掉 12 皿，剩 27 皿",
+      "details": {
+        "fromCount": 12,
+        "toCount": 27
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -288,9 +321,9 @@
       "cultureId": "hrcec",
       "type": "传代",
       "vessel": "T25",
-      "description": "T25 传代",
-      "done": false,
-      "doneAt": null,
+      "description": "T25 已用掉（未传代）",
+      "done": true,
+      "doneAt": "2026-12-07",
       "doneBy": null,
       "by": null
     },
@@ -381,7 +414,7 @@
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "平板克隆结束/染色（4000 个/孔，10 块）",
+      "description": "平板克隆结束/染色（4000 个/孔，9 块）",
       "done": false,
       "doneAt": null,
       "doneBy": null,
