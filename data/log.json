@@ -15,17 +15,17 @@
         {
           "type": "T75",
           "count": 8,
-          "confluence": 35,
-          "confluenceLabel": "30–40%",
-          "note": "12/7 已换液；12/8 看细胞量（未记汇合）",
-          "updatedAt": "2026-12-06"
+          "confluence": 100,
+          "confluenceLabel": "已长满",
+          "note": "12/7 已换液；12/8 镜下已长满（约 100%），待传代",
+          "updatedAt": "2026-12-08"
         },
         {
           "type": "皿",
-          "count": 2,
-          "confluence": 100,
-          "confluenceLabel": "爆满",
-          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；12/7 未传；12/8 下午换液，晚上做成管",
+          "count": 4,
+          "confluence": 30,
+          "confluenceLabel": "约 30%",
+          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；12/7 未传；12/8 下午换液；12/8 晚 2 传 4，传代后约 30%",
           "updatedAt": "2026-12-08"
         },
         {
@@ -344,6 +344,48 @@
       "vessel": "T75",
       "description": "今天看细胞量（未记汇合）",
       "by": null
+    },
+    {
+      "id": "evt-20261208-hrcec-dish-passage",
+      "date": "2026-12-08",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "传代",
+      "vessel": "皿",
+      "description": "皿 2 传 4",
+      "details": {
+        "fromCount": 2,
+        "toCount": 4
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261208-hrcec-dish-obs-after",
+      "date": "2026-12-08",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "观察",
+      "vessel": "皿",
+      "description": "传代后约 30% 汇合",
+      "details": {
+        "confluenceMin": 30,
+        "confluenceMax": 30
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261208-hrcec-t75-full",
+      "date": "2026-12-08",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "观察",
+      "vessel": "T75",
+      "description": "镜下已长满（约 100%），铺路石样，待传代",
+      "details": {
+        "confluenceMin": 100,
+        "confluenceMax": 100
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -513,9 +555,9 @@
       "cultureId": "hrcec",
       "type": "冻存",
       "vessel": "皿",
-      "description": "晚上 2 皿做成管",
-      "done": false,
-      "doneAt": null,
+      "description": "取消成管，改为传代 2 传 4",
+      "done": true,
+      "doneAt": "2026-12-08",
       "doneBy": null,
       "by": null
     },
@@ -527,6 +569,19 @@
       "type": "其他",
       "vessel": "孔板",
       "description": "晚上看成管拍照",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "by": null
+    },
+    {
+      "id": "plan-20261209-hrcec-t75-passage",
+      "date": "2026-12-09",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "传代",
+      "vessel": "T75",
+      "description": "T75 已长满，传代",
       "done": false,
       "doneAt": null,
       "doneBy": null,
