@@ -695,7 +695,9 @@
   function latestMediaFor(events, cultureId, type) {
     var latest = null;
     (events || []).forEach(function (event) {
-      if (!event || event.cultureId !== cultureId || event.type !== "换液" || !event.date) return;
+      if (!event || event.cultureId !== cultureId || !event.date) return;
+      // 传代当天培养基是新鲜的，新细胞从传代日起算换液间隔
+      if (event.type !== "换液" && event.type !== "传代") return;
       if (!vesselHits(event.vessel, type)) return;
       var date = String(event.date).slice(0, 10);
       if (!latest || date > latest) latest = date;
