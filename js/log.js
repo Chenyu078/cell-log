@@ -691,6 +691,18 @@
     return best;
   }
 
+
+  function latestMediaFor(events, cultureId, type) {
+    var latest = null;
+    (events || []).forEach(function (event) {
+      if (!event || event.cultureId !== cultureId || event.type !== "换液" || !event.date) return;
+      if (!vesselHits(event.vessel, type)) return;
+      var date = String(event.date).slice(0, 10);
+      if (!latest || date > latest) latest = date;
+    });
+    return latest;
+  }
+
   function latestPassageAfter(events, cultureId, type, afterStamp) {
     var best = null;
     (events || []).forEach(function (event) {
@@ -729,11 +741,16 @@
 
   function densityRow(culture, events, type, today) {
     var record = latestDensity(culture, events, type);
+    var mediaDate = latestMediaFor(events, culture.id, type);
+    var mediaDays = mediaDate ? daysBetween(mediaDate, today) : null;
     var row = {
       vessel: type,
       pastLabel: record ? record.label : "",
       pastDate: record ? record.date : "",
       pastDateText: record ? formatSlashDay(record.date) : "",
+      mediaDate: mediaDate || "",
+      mediaDays: mediaDays,
+      mediaText: mediaDays != null ? "上次换液已 " + mediaDays + " d" : "",
       todayText: "暂无",
       full: false,
       pending: false,
@@ -1029,8 +1046,12 @@
     var events = (data && data.events) || [];
     var clones = activeCloneBatches(data, day);
     return ((data && data.cultures) || []).filter(Boolean).map(function (culture) {
-      var types = vesselTypesFor(culture, events).filter(function (type) {
-        return type !== "孔板";
+      var types = [];
+      (culture.vessels || []).forEach(function (vessel) {
+        var type = vesselLabel(vessel && vessel.type);
+        if (!type || type === "孔板" || type === "全部") return;
+        if (!(Number(vessel.count) > 0)) return;
+        if (types.indexOf(type) === -1) types.push(type);
       });
       var rows = types.map(function (type) {
         return densityRow(culture, events, type, day);

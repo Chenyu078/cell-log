@@ -475,6 +475,9 @@
         past.append(document.createTextNode(" "));
         past.append(el("small", { text: row.pastDateText }));
       }
+      if (row.mediaText) {
+        past.append(document.createTextNode(" · " + row.mediaText));
+      }
       block.append(past);
       article.append(block);
     });
