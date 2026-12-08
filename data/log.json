@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-08",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -10,48 +10,48 @@
       "name": "HRCEC",
       "doublingHours": 48,
       "note": "",
-      "updatedAt": "2026-12-06",
+      "updatedAt": "2026-12-08",
       "vessels": [
         {
           "type": "T75",
           "count": 8,
           "confluence": 35,
           "confluenceLabel": "30–40%",
-          "note": "12/7 已换液；12/8 复查，决定是否传代",
+          "note": "12/7 已换液；12/8 看细胞量（未记汇合）",
           "updatedAt": "2026-12-06"
         },
         {
           "type": "皿",
           "count": 2,
-          "confluence": 85,
-          "confluenceLabel": "80–90%",
-          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；12/7 未传，待传代",
-          "updatedAt": "2026-12-06"
+          "confluence": 100,
+          "confluenceLabel": "爆满",
+          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；12/7 未传；12/8 下午换液，晚上做成管",
+          "updatedAt": "2026-12-08"
         },
         {
           "type": "孔板",
           "count": 49,
           "confluence": null,
           "confluenceLabel": "",
-          "note": "12/6 接种平板克隆，1000/2000/3000/5000 个/孔各 10 块，4000 个/孔 9 块",
-          "updatedAt": "2026-12-06"
+          "note": "12/6 接种平板克隆，1000/2000/3000/5000 个/孔各 10 块，4000 个/孔 9 块；12/8 晚上看成管拍照",
+          "updatedAt": "2026-12-08"
         }
       ]
     },
     {
       "id": "293t",
       "name": "293T",
-      "doublingHours": 24,
+      "doublingHours": 9.1,
       "note": "",
-      "updatedAt": "2026-12-06",
+      "updatedAt": "2026-12-08",
       "vessels": [
         {
           "type": "皿",
           "count": 27,
-          "confluence": null,
-          "confluenceLabel": "",
-          "note": "12/6 由 9 皿传 39 皿；12/7 实验用掉 12 皿，剩 27 皿",
-          "updatedAt": "2026-12-07"
+          "confluence": 90,
+          "confluenceLabel": "90%",
+          "note": "12/6 由 9 皿传 39 皿；12/7 实验用掉 12 皿，剩 27 皿；12/8 下午全部换液，密度 90%，明天处理",
+          "updatedAt": "2026-12-08"
         }
       ]
     }
@@ -294,6 +294,56 @@
         "toCount": 27
       },
       "by": null
+    },
+    {
+      "id": "evt-20261208-293t-obs",
+      "date": "2026-12-08",
+      "time": null,
+      "cultureId": "293t",
+      "type": "观察",
+      "vessel": "皿",
+      "description": "约 90% 汇合，下午全部换液，明天处理",
+      "details": {
+        "confluenceMin": 90,
+        "confluenceMax": 90
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261208-293t-media",
+      "date": "2026-12-08",
+      "time": null,
+      "cultureId": "293t",
+      "type": "换液",
+      "vessel": "皿",
+      "description": "全部皿下午换液（27 皿）",
+      "details": {
+        "count": 27
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261208-hrcec-dish-media",
+      "date": "2026-12-08",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "换液",
+      "vessel": "皿",
+      "description": "2 皿下午换液（爆满）",
+      "details": {
+        "count": 2
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261208-hrcec-t75-obs",
+      "date": "2026-12-08",
+      "time": null,
+      "cultureId": "hrcec",
+      "type": "观察",
+      "vessel": "T75",
+      "description": "今天看细胞量（未记汇合）",
+      "by": null
     }
   ],
   "plans": [
@@ -334,9 +384,9 @@
       "cultureId": "hrcec",
       "type": "传代",
       "vessel": "皿",
-      "description": "皿传代",
-      "done": false,
-      "doneAt": null,
+      "description": "皿传代：取消传代，改为晚上成管",
+      "done": true,
+      "doneAt": "2026-12-08",
       "doneBy": null,
       "by": null
     },
@@ -347,9 +397,9 @@
       "cultureId": "hrcec",
       "type": "观察",
       "vessel": "T75",
-      "description": "复查 T75，决定是否传代",
-      "done": false,
-      "doneAt": null,
+      "description": "复查 T75，看细胞量",
+      "done": true,
+      "doneAt": "2026-12-08",
       "doneBy": null,
       "by": null
     },
@@ -441,6 +491,45 @@
         "seedEventId": "evt-20261206-hrcec-clone-5000",
         "durationDays": 8
       },
+      "by": null
+    },
+    {
+      "id": "plan-20261209-293t-process",
+      "date": "2026-12-09",
+      "dateEnd": null,
+      "cultureId": "293t",
+      "type": "处理",
+      "vessel": "皿",
+      "description": "处理全部 27 皿",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "by": null
+    },
+    {
+      "id": "plan-20261208-hrcec-dish-freeze",
+      "date": "2026-12-08",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "冻存",
+      "vessel": "皿",
+      "description": "晚上 2 皿做成管",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "by": null
+    },
+    {
+      "id": "plan-20261208-hrcec-plates-tubes",
+      "date": "2026-12-08",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "其他",
+      "vessel": "孔板",
+      "description": "晚上看成管拍照",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
       "by": null
     }
   ]
