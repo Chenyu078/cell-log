@@ -573,10 +573,36 @@
     return day + "T" + clock;
   }
 
-  function hoursFrom(fromDate, toDate) {
+  function hoursFrom(fromDate, toDate, fromTime) {
     var days = daysBetween(fromDate, toDate);
-    if (days == null || days <= 0) return 0;
-    return days * 24;
+    if (days == null || days < 0) return 0;
+    // 同一天保持记录值；跨天才估算。历史某天按整天，查看今天则用到此刻钟点
+    if (days <= 0) return 0;
+    if (toDate !== shanghaiDate()) return days * 24;
+    var startDay = parseDay(fromDate);
+    if (startDay == null) return 0;
+    var startMs = startDay;
+    var timeMatch = /^(\d{2}):(\d{2})/.exec(fromTime || "");
+    if (timeMatch) startMs += (Number(timeMatch[1]) * 60 + Number(timeMatch[2])) * 60000;
+    var now = new Date();
+    var parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: TIMEZONE,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).formatToParts(now);
+    function get(type) {
+      var found = parts.find(function (part) { return part.type === type; });
+      return found ? found.value : "0";
+    }
+    var hour = get("hour");
+    if (hour === "24") hour = "00";
+    var endMs = Date.UTC(Number(get("year")), Number(get("month")) - 1, Number(get("day")), Number(hour), Number(get("minute")));
+    var hours = (endMs - startMs) / 3600000;
+    return hours > 0 ? hours : 0;
   }
 
   function confluenceDetails(input) {
@@ -711,7 +737,7 @@
       if (!event || event.cultureId !== cultureId || event.type !== "传代") return;
       if (!vesselHits(event.vessel, type)) return;
       var date = String(event.date || "").slice(0, 10);
-      var item = { date: date, stamp: clockStamp(event.date, event.time), details: event.details || null };
+      var item = { date: date, time: event.time || "", stamp: clockStamp(event.date, event.time), details: event.details || null };
       if (!item.date || !(item.stamp > afterStamp)) return;
       if (!best || item.stamp >= best.stamp) best = item;
     });
@@ -761,13 +787,18 @@
     var passage = latestPassageAfter(events, culture.id, type, record.stamp);
     if (passage && passage.date && passage.date <= today) {
       var factor = dilutionFactor(passage.details);
+      // 传代后过往记录改为新细胞的接种密度，不再沿用传代前的汇合
+      row.pastDate = passage.date;
+      row.pastDateText = formatSlashDay(passage.date);
       if (!factor) {
+        row.pastLabel = "";
         row.todayText = "传代后待观察";
         row.pending = true;
         return row;
       }
       var seeded = record.value / factor;
-      var sincePassage = hoursFrom(passage.date, today);
+      row.pastLabel = formatGrown(seeded);
+      var sincePassage = hoursFrom(passage.date, today, passage.time);
       var grown = sincePassage <= 0 ? seeded : estimateConfluence(seeded, sincePassage, doublingHoursFor(culture));
       return Object.assign(row, presentNumber(grown));
     }
