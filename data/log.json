@@ -47,10 +47,10 @@
       "vessels": [
         {
           "type": "皿",
-          "count": 27,
+          "count": 30,
           "confluence": 90,
           "confluenceLabel": "90%",
-          "note": "12/6 由 9 皿传 39 皿；12/7 实验用掉 12 皿，剩 27 皿；12/8 下午全部换液，密度 90%，明天处理",
+          "note": "12/6 由 9 皿传 39 皿；12/7 实验用掉 12 皿（FLAG），剩 27 皿；12/8 下午全部换液，密度 90%。12/10：从 39 皿核算——FLAG 12 皿（12/7 已记）、提取蛋白 10 皿、未动 10 皿、2 皿传成 3 块六孔板（不入库，明天用完）、5 皿传成 20 新皿。现库存 10 未动 + 20 新传 = 30 皿",
           "updatedAt": "2026-12-08"
         }
       ]
@@ -399,6 +399,49 @@
         "count": 8
       },
       "by": null
+    },
+    {
+      "id": "evt-20261210-293t-protein",
+      "date": "2026-12-10",
+      "time": null,
+      "cultureId": "293t",
+      "type": "处理",
+      "vessel": "皿",
+      "description": "提取蛋白用掉 10 皿",
+      "details": {
+        "fromCount": 10
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261210-293t-to-sixwell",
+      "date": "2026-12-10",
+      "time": null,
+      "cultureId": "293t",
+      "type": "其他",
+      "vessel": "皿",
+      "description": "2 皿传成 3 块六孔板（六孔板不入库，明天用完）",
+      "details": {
+        "fromCount": 2,
+        "toCount": 0
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261210-293t-passage",
+      "date": "2026-12-10",
+      "time": null,
+      "cultureId": "293t",
+      "type": "其他",
+      "vessel": "皿",
+      "description": "5 皿传成 20 新皿；另有 10 皿未动。现库存 30 皿（10 未动 + 20 新传）。从 39 皿核算：FLAG 12（12/7 已记）+ 提取蛋白 10 + 未动 10 + 传六孔板 2 + 传新皿 5",
+      "details": {
+        "fromCount": 5,
+        "toCount": 20,
+        "remainingUntouched": 10,
+        "inventory": 30
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -555,9 +598,9 @@
       "cultureId": "293t",
       "type": "处理",
       "vessel": "皿",
-      "description": "处理全部 27 皿",
-      "done": false,
-      "doneAt": null,
+      "description": "处理 293T：提取蛋白 10 皿；2 皿传 3 块六孔板（不入库）；5 皿传 20 新皿；10 皿未动。现 30 皿",
+      "done": true,
+      "doneAt": "2026-12-10",
       "doneBy": null,
       "by": null
     },
