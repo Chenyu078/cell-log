@@ -642,6 +642,19 @@
       "doneAt": null,
       "doneBy": null,
       "by": null
+    },
+    {
+      "id": "plan-20261211-hrcec-dish-transwell",
+      "date": "2026-12-11",
+      "dateEnd": null,
+      "cultureId": "hrcec",
+      "type": "其他",
+      "vessel": "皿",
+      "description": "4 皿做 transwell（跨膜）",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "by": null
     }
   ]
 }
