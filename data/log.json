@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-10",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -17,7 +17,7 @@
           "count": 8,
           "confluence": 100,
           "confluenceLabel": "已长满",
-          "note": "12/7 已换液；12/8 镜下已长满（约 100%），待传代",
+          "note": "12/7 已换液；12/8 镜下已长满（约 100%），待传代；12/10 凌晨换液",
           "updatedAt": "2026-12-08"
         },
         {
@@ -384,6 +384,19 @@
       "details": {
         "confluenceMin": 100,
         "confluenceMax": 100
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261210-hrcec-t75-media",
+      "date": "2026-12-10",
+      "time": "01:55",
+      "cultureId": "hrcec",
+      "type": "换液",
+      "vessel": "T75",
+      "description": "T75 全部换液（8 瓶）",
+      "details": {
+        "count": 8
       },
       "by": null
     }
