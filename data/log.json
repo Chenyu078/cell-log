@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-11T00:45:13+08:00",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -672,9 +672,9 @@
       "type": "其他",
       "vessel": "孔板",
       "description": "晚上看成管拍照",
-      "done": false,
-      "doneAt": null,
-      "doneBy": null,
+      "done": true,
+      "doneAt": "2026-12-11T00:45:11+08:00",
+      "doneBy": "Roatn",
       "by": null
     },
     {
