@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -12,14 +12,6 @@
       "note": "",
       "updatedAt": "2026-12-08",
       "vessels": [
-        {
-          "type": "T75",
-          "count": 8,
-          "confluence": 100,
-          "confluenceLabel": "已长满",
-          "note": "12/7 已换液；12/8 镜下已长满（约 100%），待传代；12/10 凌晨换液",
-          "updatedAt": "2026-12-08"
-        },
         {
           "type": "皿",
           "count": 4,
@@ -483,6 +475,20 @@
         "count": 4
       },
       "by": null
+    },
+    {
+      "id": "evt-20261210-hrcec-t75-freeze-lost",
+      "date": "2026-12-10",
+      "time": "16:00",
+      "cultureId": "hrcec",
+      "type": "冻存",
+      "vessel": "T75",
+      "description": "下午 4 点冻存，消化没弄好，8 瓶都没了",
+      "details": {
+        "fromCount": 8,
+        "toCount": 0
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -678,9 +684,9 @@
       "cultureId": "hrcec",
       "type": "传代",
       "vessel": "T75",
-      "description": "T75 已长满，传代",
-      "done": false,
-      "doneAt": null,
+      "description": "T75 已长满，传代。12/10 下午 4 点冻存，消化没弄好，8 瓶都没了",
+      "done": true,
+      "doneAt": "2026-12-10",
       "doneBy": null,
       "by": null
     },
