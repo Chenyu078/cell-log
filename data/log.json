@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T19:47:00+08:00",
+  "updatedAt": "2026-12-13T14:20:00+08:00",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -33,17 +33,17 @@
     {
       "id": "293t",
       "name": "293T",
-      "doublingHours": 9.1,
+      "doublingHours": 14,
       "note": "",
-      "updatedAt": "2026-12-08",
+      "updatedAt": "2026-12-13",
       "vessels": [
         {
           "type": "皿",
-          "count": 19,
-          "confluence": 50,
-          "confluenceLabel": "约 50%",
-          "note": "12/6 由 9 皿传 39 皿；12/7 实验用掉 12 皿（FLAG），剩 27 皿；12/8 下午全部换液，密度 90%。核算：FLAG 12 皿（12/7 已记）、提取蛋白 10 皿、2 皿传成 3 块六孔板（不入库）、5 皿传 19 新皿（12/10 凌晨 02:18 打电话前刚做完）。此前记为未动的 10 皿已于 12/9 下午冻存。现库存 19 皿；12/10 16:36 镜下约 50% 汇合",
-          "updatedAt": "2026-12-10"
+          "count": 8,
+          "confluence": 40,
+          "confluenceLabel": "约 40%",
+          "note": "12/10 凌晨 5 传 19，现库存曾为 19 皿；12/10 16:36 镜下约 50%。12/13 凌晨约 00:00：冻存 10 皿，2 皿传 8 皿，其余 7 皿丢掉。现库存 8 皿；12/13 14:20 镜下约 40%。今天准备转染质粒",
+          "updatedAt": "2026-12-13"
         }
       ]
     }
@@ -517,6 +517,62 @@
         "toCount": 8
       },
       "by": null
+    },
+    {
+      "id": "evt-20261213-293t-freeze",
+      "date": "2026-12-13",
+      "time": "00:00",
+      "cultureId": "293t",
+      "type": "冻存",
+      "vessel": "皿",
+      "description": "凌晨约 12 点冻存 10 皿",
+      "details": {
+        "fromCount": 10
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261213-293t-passage",
+      "date": "2026-12-13",
+      "time": "00:00",
+      "cultureId": "293t",
+      "type": "传代",
+      "vessel": "皿",
+      "description": "凌晨约 12 点，冻存 10 皿之后：2 皿传 8 皿。其余丢掉。现库存 8 皿",
+      "details": {
+        "fromCount": 2,
+        "toCount": 8,
+        "inventory": 8
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261213-293t-discard",
+      "date": "2026-12-13",
+      "time": "00:00",
+      "cultureId": "293t",
+      "type": "其他",
+      "vessel": "皿",
+      "description": "冻存 10 皿、2 传 8 之后，其余全丢。按原库存 19 皿计，丢掉 7 皿",
+      "details": {
+        "fromCount": 7,
+        "toCount": 0
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261213-293t-photo",
+      "date": "2026-12-13",
+      "time": "14:20",
+      "cultureId": "293t",
+      "type": "观察",
+      "vessel": "皿",
+      "description": "镜下照片：约 40% 汇合，细胞间空隙明显。现库存 8 皿，均为凌晨 2 传 8 的新皿",
+      "details": {
+        "confluenceMin": 40,
+        "confluenceMax": 40
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -726,6 +782,19 @@
       "type": "其他",
       "vessel": "皿",
       "description": "4 皿做 transwell（跨膜）",
+      "done": false,
+      "doneAt": null,
+      "doneBy": null,
+      "by": null
+    },
+    {
+      "id": "plan-20261213-293t-transfection",
+      "date": "2026-12-13",
+      "dateEnd": null,
+      "cultureId": "293t",
+      "type": "处理",
+      "vessel": "皿",
+      "description": "准备做转染质粒",
       "done": false,
       "doneAt": null,
       "doneBy": null,
