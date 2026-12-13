@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-13T22:14:00+08:00",
+  "updatedAt": "2026-12-13T22:15:00+08:00",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -39,10 +39,10 @@
       "vessels": [
         {
           "type": "皿",
-          "count": 8,
+          "count": 10,
           "confluence": 40,
           "confluenceLabel": "约 40%",
-          "note": "12/10 凌晨 5 传 19，现库存曾为 19 皿；12/10 16:36 镜下约 50%。12/13 凌晨约 00:00：冻存 10 皿，2 皿传 8 皿，其余 7 皿丢掉。现库存 8 皿；12/13 14:20 镜下约 40%。今天准备转染质粒",
+          "note": "12/10 凌晨 5 传 19，现库存曾为 19 皿；12/10 16:36 镜下约 50%。12/13 凌晨约 00:00：冻存 10 皿，2 皿传 8 皿，另有 1 皿传 2 皿，其余 6 皿丢掉。现库存 10 皿；12/13 14:20 镜下约 40%，当时按 2 传 8 的皿记。今天准备转染质粒",
           "updatedAt": "2026-12-13"
         }
       ]
@@ -538,11 +538,25 @@
       "cultureId": "293t",
       "type": "传代",
       "vessel": "皿",
-      "description": "凌晨约 12 点，冻存 10 皿之后：2 皿传 8 皿。其余丢掉。现库存 8 皿",
+      "description": "凌晨约 12 点，冻存 10 皿之后：2 皿传 8 皿。另有 1 皿传 2 皿，后补记录。其余丢掉。",
       "details": {
         "fromCount": 2,
-        "toCount": 8,
-        "inventory": 8
+        "toCount": 8
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261213-293t-passage-1to2",
+      "date": "2026-12-13",
+      "time": "00:00",
+      "cultureId": "293t",
+      "type": "传代",
+      "vessel": "皿",
+      "description": "凌晨约 12 点，同一批 293T：另有 1 皿传 2 皿。12/13 22:15 补记。加上 2 传 8 的 8 皿，现库存 10 皿",
+      "details": {
+        "fromCount": 1,
+        "toCount": 2,
+        "inventory": 10
       },
       "by": null
     },
@@ -553,9 +567,9 @@
       "cultureId": "293t",
       "type": "其他",
       "vessel": "皿",
-      "description": "冻存 10 皿、2 传 8 之后，其余全丢。按原库存 19 皿计，丢掉 7 皿",
+      "description": "冻存 10 皿、2 传 8、1 传 2 之后，其余全丢。按原库存 19 皿计，丢掉 6 皿",
       "details": {
-        "fromCount": 7,
+        "fromCount": 6,
         "toCount": 0
       },
       "by": null
@@ -567,7 +581,7 @@
       "cultureId": "293t",
       "type": "观察",
       "vessel": "皿",
-      "description": "镜下照片：约 40% 汇合，细胞间空隙明显。现库存 8 皿，均为凌晨 2 传 8 的新皿",
+      "description": "镜下照片：约 40% 汇合，细胞间空隙明显。当时按凌晨 2 传 8 的 8 皿记；后补 1 传 2 的 2 皿，现库存 10 皿",
       "details": {
         "confluenceMin": 40,
         "confluenceMax": 40
