@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T08:36:00+08:00",
+  "updatedAt": "2026-12-16T08:38:00+08:00",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -10,16 +10,8 @@
       "name": "HRCEC",
       "doublingHours": 28,
       "note": "",
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-16",
       "vessels": [
-        {
-          "type": "皿",
-          "count": 4,
-          "confluence": 40,
-          "confluenceLabel": "约 40%",
-          "note": "12/6 用 1 皿接种平板克隆、冻存 4 皿，剩 2 皿；12/7 未传；12/8 下午换液；12/8 晚 2 传 4，传代后约 30%；12/10 换液；12/12 15:51 镜下约 80%；12/12 下午照片后 4 传 8，按 1:2 稀释接种约 40%，现库存 8 皿；12/13 22:14 4 皿污染丢掉，现库存 4 皿；12/14 凌晨剩下的 4 皿换液",
-          "updatedAt": "2026-12-12"
-        },
         {
           "type": "孔板",
           "count": 49,
@@ -34,18 +26,9 @@
       "id": "293t",
       "name": "293T",
       "doublingHours": 14,
-      "note": "",
-      "updatedAt": "2026-12-13",
-      "vessels": [
-        {
-          "type": "皿",
-          "count": 9,
-          "confluence": 40,
-          "confluenceLabel": "约 40%",
-          "note": "12/10 凌晨 5 传 19，现库存曾为 19 皿；12/10 16:36 镜下约 50%。12/13 凌晨约 00:00：冻存 10 皿，2 皿传 8 皿，另有 1 皿留 1/5 做 1 传 1，其余 6 皿丢掉。按此更正，传代后库存 9 皿；12/13 14:20 镜下约 40%，按 2 传 8 的皿记。那皿 1 传 1 后来长挺好。12/16 告知不是 1 传 2",
-          "updatedAt": "2026-12-13"
-        }
-      ]
+      "note": "12/16 告知：皿已全部用掉，做质粒转染、IP 等。用掉前按 12/13 更正为 9 皿（2 传 8 得 8 皿，另 1 皿留 1/5 做 1 传 1）",
+      "updatedAt": "2026-12-16",
+      "vessels": []
     }
   ],
   "events": [
@@ -616,6 +599,34 @@
         "count": 4
       },
       "by": null
+    },
+    {
+      "id": "evt-20261216-hrcec-dish-used",
+      "date": "2026-12-16",
+      "time": "08:38",
+      "cultureId": "hrcec",
+      "type": "处理",
+      "vessel": "皿",
+      "description": "剩下的 4 皿全部用掉，做质粒转染、IP 等。12/14 凌晨这 4 皿还换过液。现无在养的 HRCEC 皿。孔板未说用掉，仍 49 块",
+      "details": {
+        "fromCount": 4,
+        "toCount": 0
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261216-293t-dish-used",
+      "date": "2026-12-16",
+      "time": "08:38",
+      "cultureId": "293t",
+      "type": "处理",
+      "vessel": "皿",
+      "description": "皿全部用掉，做质粒转染、IP 等。用掉前按更正后的库存 9 皿。现无在养的 293T 皿",
+      "details": {
+        "fromCount": 9,
+        "toCount": 0
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -837,9 +848,9 @@
       "cultureId": "293t",
       "type": "处理",
       "vessel": "皿",
-      "description": "准备做转染质粒",
-      "done": false,
-      "doneAt": null,
+      "description": "准备做转染质粒。12/16 告知皿已全部用掉，做质粒转染、IP 等",
+      "done": true,
+      "doneAt": "2026-12-16",
       "doneBy": null,
       "by": null
     }
