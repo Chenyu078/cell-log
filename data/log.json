@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T08:38:00+08:00",
+  "updatedAt": "2026-12-17T00:54:00+08:00",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -26,9 +26,18 @@
       "id": "293t",
       "name": "293T",
       "doublingHours": 14,
-      "note": "12/16 告知：皿已全部用掉，做质粒转染、IP 等。用掉前按 12/13 更正为 9 皿（2 传 8 得 8 皿，另 1 皿留 1/5 做 1 传 1）",
-      "updatedAt": "2026-12-16",
-      "vessels": []
+      "note": "12/17 00:54 告知：12/16 晚上至 12/17 凌晨，2 皿传代，1 皿 1 传 3、1 皿 1 传 2，得到 5 皿。密度约 60%，并换液。12/16 早上曾记录皿已全部用掉，这两皿亲本的来源未说明",
+      "updatedAt": "2026-12-17",
+      "vessels": [
+        {
+          "type": "皿",
+          "count": 5,
+          "confluence": 60,
+          "confluenceLabel": "约 60%",
+          "note": "12/16 晚上至 12/17 凌晨：1 皿 1 传 3，另 1 皿 1 传 2，两皿亲本用于传代，得到 3+2=5 皿。今晚密度约 60%，并换液。12/16 早上记录皿已全部用掉，亲本来源未说明",
+          "updatedAt": "2026-12-17"
+        }
+      ]
     }
   ],
   "events": [
@@ -625,6 +634,62 @@
       "details": {
         "fromCount": 9,
         "toCount": 0
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261217-293t-passage-1to3",
+      "date": "2026-12-17",
+      "time": "00:54",
+      "cultureId": "293t",
+      "type": "传代",
+      "vessel": "皿",
+      "description": "12/16 晚上至 12/17 凌晨：1 皿做 1 传 3，亲本这 1 皿用于传代。12/16 早上曾记录 293T 皿已全部用掉，这皿亲本的来源未说明",
+      "details": {
+        "fromCount": 1,
+        "toCount": 3
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261217-293t-passage-1to2",
+      "date": "2026-12-17",
+      "time": "00:54",
+      "cultureId": "293t",
+      "type": "传代",
+      "vessel": "皿",
+      "description": "12/16 晚上至 12/17 凌晨：另 1 皿做 1 传 2，亲本这 1 皿用于传代。与 1 传 3 的 3 皿合计，传代后库存 5 皿",
+      "details": {
+        "fromCount": 1,
+        "toCount": 2,
+        "inventory": 5
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261217-293t-media",
+      "date": "2026-12-17",
+      "time": "00:54",
+      "cultureId": "293t",
+      "type": "换液",
+      "vessel": "皿",
+      "description": "12/16 晚上至 12/17 凌晨换液。传代后库存 5 皿",
+      "details": {
+        "count": 5
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261217-293t-density",
+      "date": "2026-12-17",
+      "time": "00:54",
+      "cultureId": "293t",
+      "type": "观察",
+      "vessel": "皿",
+      "description": "12/16 晚上至 12/17 凌晨，密度约 60%。现库存 5 皿",
+      "details": {
+        "confluenceMin": 60,
+        "confluenceMax": 60
       },
       "by": null
     }
