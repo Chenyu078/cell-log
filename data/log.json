@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17T00:57:00+08:00",
+  "updatedAt": "2026-12-23T11:42:00+08:00",
   "timezone": "Asia/Shanghai",
   "repository": "Chenyu078/cell-log",
   "suggestMediaChangeAfterDays": 2,
@@ -9,43 +9,17 @@
       "id": "hrcec",
       "name": "HRCEC",
       "doublingHours": 28,
-      "note": "12/17 00:57 更正：12/16 晚上至 12/17 凌晨，2 皿传代，1 皿 1 传 3、1 皿 1 传 2，得到 5 皿。12/16 早上曾记录皿已全部用掉，这两皿亲本的来源未说明。孔板仍 49 块",
-      "updatedAt": "2026-12-17",
-      "vessels": [
-        {
-          "type": "皿",
-          "count": 5,
-          "confluence": null,
-          "confluenceLabel": "",
-          "note": "12/16 晚上至 12/17 凌晨：1 皿 1 传 3，另 1 皿 1 传 2，两皿亲本用于传代，得到 5 皿。传代后密度未报",
-          "updatedAt": "2026-12-17"
-        },
-        {
-          "type": "孔板",
-          "count": 49,
-          "confluence": null,
-          "confluenceLabel": "",
-          "note": "12/6 接种平板克隆，1000/2000/3000/5000 个/孔各 10 块，4000 个/孔 9 块；12/8 晚上看成管拍照",
-          "updatedAt": "2026-12-08"
-        }
-      ]
+      "note": "12/23 告知：现在没细胞了。5 皿转质粒全部处理掉。六孔板 49 块全部染色用掉",
+      "updatedAt": "2026-12-23",
+      "vessels": []
     },
     {
       "id": "293t",
       "name": "293T",
       "doublingHours": 14,
-      "note": "12/17 00:57 更正：今晚不是 293T 传代。1 皿密度约 60%，换了液，没有传代。现库存 1 皿。12/16 早上曾记录皿已全部用掉，这 1 皿的来源未说明",
-      "updatedAt": "2026-12-17",
-      "vessels": [
-        {
-          "type": "皿",
-          "count": 1,
-          "confluence": 60,
-          "confluenceLabel": "约 60%",
-          "note": "12/16 晚上至 12/17 凌晨：1 皿约 60%，换液，没有传代。现库存 1 皿",
-          "updatedAt": "2026-12-17"
-        }
-      ]
+      "note": "12/23 告知：现在没细胞了。剩下的 1 皿转质粒全部处理掉",
+      "updatedAt": "2026-12-23",
+      "vessels": []
     }
   ],
   "events": [
@@ -700,6 +674,49 @@
         "inventory": "5"
       },
       "by": null
+    },
+    {
+      "id": "evt-20261223-hrcec-dish-used",
+      "date": "2026-12-23",
+      "time": "11:42",
+      "cultureId": "hrcec",
+      "type": "处理",
+      "vessel": "皿",
+      "description": "12/23 告知：HRCEC 皿转质粒全部处理掉。用掉前库存 5 皿（12/17 凌晨 1 传 3 和 1 传 2 得到的）。现无在养的 HRCEC 皿",
+      "details": {
+        "fromCount": 5,
+        "toCount": 0
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261223-hrcec-plate-stained",
+      "date": "2026-12-23",
+      "time": "11:42",
+      "cultureId": "hrcec",
+      "type": "处理",
+      "vessel": "孔板",
+      "description": "12/23 告知：六孔板全部染色用掉。原 49 块，现无在养的孔板",
+      "details": {
+        "fromCount": 49,
+        "toCount": 0,
+        "ended": true
+      },
+      "by": null
+    },
+    {
+      "id": "evt-20261223-293t-dish-used",
+      "date": "2026-12-23",
+      "time": "11:42",
+      "cultureId": "293t",
+      "type": "处理",
+      "vessel": "皿",
+      "description": "12/23 告知：293T 转质粒全部处理掉。用掉前库存 1 皿。现无在养的 293T",
+      "details": {
+        "fromCount": 1,
+        "toCount": 0
+      },
+      "by": null
     }
   ],
   "plans": [
@@ -766,9 +783,9 @@
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "平板克隆结束/染色（1000 个/孔，10 块）",
-      "done": false,
-      "doneAt": null,
+      "description": "平板克隆结束/染色（1000 个/孔，10 块）。12/23 告知六孔板已全部染色用掉",
+      "done": true,
+      "doneAt": "2026-12-23",
       "doneBy": null,
       "details": {
         "batchId": "evt-20261206-hrcec-clone-1000",
@@ -784,9 +801,9 @@
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "平板克隆结束/染色（2000 个/孔，10 块）",
-      "done": false,
-      "doneAt": null,
+      "description": "平板克隆结束/染色（2000 个/孔，10 块）。12/23 告知六孔板已全部染色用掉",
+      "done": true,
+      "doneAt": "2026-12-23",
       "doneBy": null,
       "details": {
         "batchId": "evt-20261206-hrcec-clone-2000",
@@ -802,9 +819,9 @@
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "平板克隆结束/染色（3000 个/孔，10 块）",
-      "done": false,
-      "doneAt": null,
+      "description": "平板克隆结束/染色（3000 个/孔，10 块）。12/23 告知六孔板已全部染色用掉",
+      "done": true,
+      "doneAt": "2026-12-23",
       "doneBy": null,
       "details": {
         "batchId": "evt-20261206-hrcec-clone-3000",
@@ -820,9 +837,9 @@
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "平板克隆结束/染色（4000 个/孔，9 块）",
-      "done": false,
-      "doneAt": null,
+      "description": "平板克隆结束/染色（4000 个/孔，9 块）。12/23 告知六孔板已全部染色用掉",
+      "done": true,
+      "doneAt": "2026-12-23",
       "doneBy": null,
       "details": {
         "batchId": "evt-20261206-hrcec-clone-4000",
@@ -838,9 +855,9 @@
       "cultureId": "hrcec",
       "type": "接种平板克隆",
       "vessel": "孔板",
-      "description": "平板克隆结束/染色（5000 个/孔，10 块）",
-      "done": false,
-      "doneAt": null,
+      "description": "平板克隆结束/染色（5000 个/孔，10 块）。12/23 告知六孔板已全部染色用掉",
+      "done": true,
+      "doneAt": "2026-12-23",
       "doneBy": null,
       "details": {
         "batchId": "evt-20261206-hrcec-clone-5000",
